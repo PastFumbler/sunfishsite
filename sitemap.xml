@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The nine pages, at the addresses given in each page's og:url. Change the domain here if the live address differs. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://sunfish-divers.com/</loc></url>
+  <url><loc>https://sunfish-divers.com/dive-trips.html</loc></url>
+  <url><loc>https://sunfish-divers.com/try-diving.html</loc></url>
+  <url><loc>https://sunfish-divers.com/courses.html</loc></url>
+  <url><loc>https://sunfish-divers.com/specialties.html</loc></url>
+  <url><loc>https://sunfish-divers.com/instructor-courses.html</loc></url>
+  <url><loc>https://sunfish-divers.com/dive-centre.html</loc></url>
+  <url><loc>https://sunfish-divers.com/about.html</loc></url>
+  <url><loc>https://sunfish-divers.com/contact.html</loc></url>
+</urlset>

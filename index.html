@@ -19,6 +19,43 @@
   <meta property="og:image" content="https://sunfish-divers.com/assets/img/og-sunfish-divers.jpg">
   <meta name="twitter:card" content="summary_large_image">
 
+  <!-- Structured data for search engines (LocalBusiness). Every value is taken from this site: keep it in step with the footer
+       and contact.html. TODO: owner to confirm the final domain and the map position (the same point as the map on contact.html).
+       Opening hours are left out because they change with the season. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "LocalBusiness",
+      "SportsActivityLocation"
+    ],
+    "@id": "https://sunfish-divers.com/#business",
+    "name": "Sunfish Divers",
+    "description": "PADI 5 Star Instructor Development Centre in Ayia Napa, Cyprus. Diving in Ayia Napa since 1982: try diving, PADI courses from beginner to instructor, shore dives around Cavo Greko and wreck trips to the Zenobia, Liberty and Nemesis.",
+    "url": "https://sunfish-divers.com/",
+    "image": "https://sunfish-divers.com/assets/img/og-sunfish-divers.jpg",
+    "telephone": "+35723721300",
+    "email": "dive@sunfish-divers.com",
+    "foundingDate": "1982",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "26 Archiepiskopou Makariou III Avenue",
+      "postalCode": "5330",
+      "addressLocality": "Ayia Napa",
+      "addressCountry": "CY"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 34.985407,
+      "longitude": 34.000226
+    },
+    "sameAs": [
+      "https://www.instagram.com/sunfishdivers/",
+      "https://www.facebook.com/sunfishdivers/"
+    ]
+  }
+  </script>
+
   <link rel="icon" href="assets/svg/favicon.svg" type="image/svg+xml">
 
   <script>
@@ -46,7 +83,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..800&amp;family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&amp;display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-page="home">
+<body data-page="home" data-gauge="depth" data-gauge-unit="m" data-gauge-label="Depth gauge">
   <div class="ocean" id="ocean" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -70,9 +107,14 @@
             <li><a href="index.html" aria-current="page">Home</a></li>
             <li><a href="dive-trips.html">Dive Trips</a></li>
             <li><a href="try-diving.html">Try Diving</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="specialties.html">Specialties</a></li>
-            <li><a href="instructor-courses.html">Instructor Courses</a></li>
+            <!-- Courses group: one entry with a drop-down on wide screens, three plain links in the phone menu -->
+            <li class="has-sub"><a href="courses.html">Courses</a>
+              <button class="site-nav__more" type="button" aria-expanded="false" aria-controls="nav-courses-sub"><span class="visually-hidden">More courses</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9.5 6 6 6-6"/></svg></button>
+              <ul class="site-nav__sub" id="nav-courses-sub">
+                <li><a href="specialties.html">Specialties</a></li>
+                <li><a href="instructor-courses.html">Instructor Courses</a></li>
+              </ul>
+            </li>
             <li><a href="dive-centre.html">Dive Centre</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="contact.html">Contact</a></li>
@@ -95,7 +137,7 @@
   <main id="main">
 
     <!-- 0 m: Surface, hero -->
-    <section class="zone hero" data-zone="surface" id="zone-surface">
+    <section class="zone hero" data-zone="surface" id="zone-surface" data-stop="Surface" data-stop-value="0">
       <div class="wrap hero__grid">
         <div class="hero__copy">
           <div data-tone-auto>
@@ -112,7 +154,7 @@
           </div>
         </div>
         <figure class="photo photo--portrait photo--arch photo--lift hero__photo reveal" data-file="assets/img/diver-and-turtle.jpg" style="--reveal-delay: 150ms">
-          <img src="assets/img/diver-and-turtle.jpg" alt="A diver gives two thumbs up beside a large sea turtle resting on the sand and seagrass" loading="eager" fetchpriority="high" width="800" height="1000">
+          <img src="assets/img/diver-and-turtle.jpg" srcset="assets/img/diver-and-turtle-480.webp 480w, assets/img/diver-and-turtle.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A diver gives two thumbs up beside a large sea turtle resting on the sand and seagrass" loading="eager" fetchpriority="high" width="800" height="1000">
           <figcaption>Amazing encounters</figcaption>
         </figure>
       </div>
@@ -130,7 +172,7 @@
     </div>
 
     <!-- 5 m: Shallow reef, Try Diving teaser -->
-    <section class="zone" data-zone="reef" id="zone-reef">
+    <section class="zone" data-zone="reef" id="zone-reef" data-stop="Shallow reef" data-stop-value="5">
       <div class="wrap">
         <div class="teaser teaser--right">
           <div class="zone-head reveal" data-tone-auto>
@@ -138,7 +180,7 @@
             <h2 class="display">Your first breath <em>underwater</em></h2>
           </div>
           <figure class="photo teaser__photo reveal" data-file="assets/img/discover-scuba-diving-shoal.jpg" style="--reveal-delay: 120ms">
-            <img src="assets/img/discover-scuba-diving-shoal.jpg" alt="A diver with arms outstretched in the middle of a shoal of silver fish, above a rocky seabed" loading="lazy" decoding="async" width="800" height="800">
+            <img src="assets/img/discover-scuba-diving-shoal.jpg" srcset="assets/img/discover-scuba-diving-shoal-480.webp 480w, assets/img/discover-scuba-diving-shoal.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A diver with arms outstretched in the middle of a shoal of silver fish, above a rocky seabed" loading="lazy" decoding="async" width="800" height="800">
             <figcaption>Discover Scuba Diving, twice a day</figcaption>
           </figure>
           <div class="panel teaser__panel reveal">
@@ -164,7 +206,7 @@
     </div>
 
     <!-- 12 m: The caves, Courses teaser -->
-    <section class="zone" data-zone="caves" id="zone-caves">
+    <section class="zone" data-zone="caves" id="zone-caves" data-stop="The caves" data-stop-value="12">
       <div class="wrap">
         <div class="teaser teaser--left">
           <div class="zone-head reveal" data-tone-auto>
@@ -172,7 +214,7 @@
             <h2 class="display">Let us take you <em>further</em></h2>
           </div>
           <!-- STOCK PHOTO (illustrative): https://www.pexels.com/photo/men-diving-in-a-bay-11442926/. Replace with the centre's own photo of course training from the shore when available. --><figure class="photo teaser__photo reveal" data-file="assets/img/stock-divers-wading-into-shallow-bay.jpg" style="--reveal-delay: 120ms; --photo-pos: 50% 60%">
-            <img src="assets/img/stock-divers-wading-into-shallow-bay.jpg" alt="Five scuba divers wading waist-deep into a calm, clear bay beside a rocky shore" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/stock-divers-wading-into-shallow-bay.jpg" srcset="assets/img/stock-divers-wading-into-shallow-bay-480.webp 480w, assets/img/stock-divers-wading-into-shallow-bay.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Five scuba divers wading waist-deep into a calm, clear bay beside a rocky shore" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>Wading in from the shore</figcaption>
           </figure>
           <div class="panel teaser__panel reveal">
@@ -204,7 +246,7 @@
     </div>
 
     <!-- 20 m: Blue water, Dive Centre teaser + trust strip -->
-    <section class="zone" data-zone="blue" id="zone-blue">
+    <section class="zone" data-zone="blue" id="zone-blue" data-stop="Blue water" data-stop-value="20">
       <div class="wrap">
         <div class="teaser teaser--right">
           <div class="zone-head reveal" data-tone-auto>
@@ -212,7 +254,7 @@
             <h2 class="display">Everything for your underwater <em>adventure</em></h2>
           </div>
           <figure class="photo photo--cap-low teaser__photo reveal" data-file="assets/img/dive-centre-front.jpg" style="--reveal-delay: 120ms; --photo-pos: 16% 50%">
-            <img src="assets/img/dive-centre-front.jpg" alt="The front of the Sunfish Divers dive centre, with the Sunfish Divers sign and the words PADI 5 Star IDC Center above the entrance" loading="lazy" decoding="async" width="1200" height="674">
+            <img src="assets/img/dive-centre-front.jpg" srcset="assets/img/dive-centre-front.webp 1200w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="The front of the Sunfish Divers dive centre, with the Sunfish Divers sign and the words PADI 5 Star IDC Center above the entrance" loading="lazy" decoding="async" width="1200" height="674">
             <figcaption>The dive centre, Ayia Napa</figcaption>
           </figure>
           <div class="panel teaser__panel reveal">
@@ -261,7 +303,7 @@
     </div>
 
     <!-- 30 m: The wreck, Dive Trips teaser -->
-    <section class="zone" data-zone="wreck" id="zone-wreck">
+    <section class="zone" data-zone="wreck" id="zone-wreck" data-stop="The wreck" data-stop-value="30">
       <div class="wrap">
         <div class="teaser teaser--left">
           <div class="zone-head reveal" data-tone-auto>
@@ -269,7 +311,7 @@
             <h2 class="display">Shore dives, local wrecks and the <em>Zenobia</em></h2>
           </div>
           <figure class="photo teaser__photo reveal" data-file="assets/img/zenobia-entering-restaurant.jpg" style="--reveal-delay: 120ms">
-            <img src="assets/img/zenobia-entering-restaurant.jpg" alt="Two divers at an opening in the overgrown hull of the Zenobia wreck, one of them lowering into it" loading="lazy" decoding="async" width="800" height="800">
+            <img src="assets/img/zenobia-entering-restaurant.jpg" srcset="assets/img/zenobia-entering-restaurant-480.webp 480w, assets/img/zenobia-entering-restaurant.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Two divers at an opening in the overgrown hull of the Zenobia wreck, one of them lowering into it" loading="lazy" decoding="async" width="800" height="800">
             <figcaption>Entering the Zenobia's restaurant</figcaption>
           </figure>
           <div class="panel teaser__panel reveal">
@@ -309,17 +351,17 @@
             <div class="insta">
               <a class="insta__tile" href="https://www.instagram.com/sunfishdivers/" target="_blank" rel="noopener">
                 <figure class="photo photo--square" data-file="assets/img/turtle-on-sand.jpg">
-                  <img src="assets/img/turtle-on-sand.jpg" alt="Sunfish Divers on Instagram: a sea turtle on the sand beside a rocky reef" loading="lazy" decoding="async" width="400" height="400">
+                  <img src="assets/img/turtle-on-sand.jpg" srcset="assets/img/turtle-on-sand.webp 400w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Sunfish Divers on Instagram: a sea turtle on the sand beside a rocky reef" loading="lazy" decoding="async" width="400" height="400">
                 </figure>
               </a>
               <a class="insta__tile" href="https://www.instagram.com/sunfishdivers/" target="_blank" rel="noopener">
                 <figure class="photo photo--square" data-file="assets/img/turtle-at-zenobia.jpg">
-                  <img src="assets/img/turtle-at-zenobia.jpg" alt="Sunfish Divers on Instagram: a young turtle on the Zenobia wreck" loading="lazy" decoding="async" width="500" height="500">
+                  <img src="assets/img/turtle-at-zenobia.jpg" srcset="assets/img/turtle-at-zenobia.webp 500w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Sunfish Divers on Instagram: a young turtle on the Zenobia wreck" loading="lazy" decoding="async" width="500" height="500">
                 </figure>
               </a>
               <a class="insta__tile" href="https://www.instagram.com/sunfishdivers/" target="_blank" rel="noopener">
                 <figure class="photo photo--square" data-file="assets/img/divers-on-zenobia-boat.jpg">
-                  <img src="assets/img/divers-on-zenobia-boat.jpg" alt="Sunfish Divers on Instagram: a group of divers in wetsuits on the boat, on a morning at the Zenobia" loading="lazy" decoding="async" width="700" height="700">
+                  <img src="assets/img/divers-on-zenobia-boat.jpg" srcset="assets/img/divers-on-zenobia-boat-480.webp 480w, assets/img/divers-on-zenobia-boat.webp 700w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Sunfish Divers on Instagram: a group of divers in wetsuits on the boat, on a morning at the Zenobia" loading="lazy" decoding="async" width="700" height="700">
                 </figure>
               </a>
             </div>

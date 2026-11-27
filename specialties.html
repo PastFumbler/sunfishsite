@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..800&amp;family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&amp;display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-page="specialties">
+<body data-page="specialties" data-gauge="steps" data-gauge-label="Specialties on this page">
   <div class="ocean" id="ocean" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -70,9 +70,14 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="dive-trips.html">Dive Trips</a></li>
             <li><a href="try-diving.html">Try Diving</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="specialties.html" aria-current="page">Specialties</a></li>
-            <li><a href="instructor-courses.html">Instructor Courses</a></li>
+            <!-- Courses group: one entry with a drop-down on wide screens, three plain links in the phone menu -->
+            <li class="has-sub has-current"><a href="courses.html">Courses</a>
+              <button class="site-nav__more" type="button" aria-expanded="false" aria-controls="nav-courses-sub"><span class="visually-hidden">More courses</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9.5 6 6 6-6"/></svg></button>
+              <ul class="site-nav__sub" id="nav-courses-sub">
+                <li><a href="specialties.html" aria-current="page">Specialties</a></li>
+                <li><a href="instructor-courses.html">Instructor Courses</a></li>
+              </ul>
+            </li>
             <li><a href="dive-centre.html">Dive Centre</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="contact.html">Contact</a></li>
@@ -95,7 +100,7 @@
   <main id="main">
 
     <!-- Surface: page hero -->
-    <div class="page-hero">
+    <div class="page-hero" data-stop="Specialties">
       <div class="wrap">
         <div data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m">0 m</span> Specialties</p>
@@ -113,7 +118,7 @@
     </div>
 
     <!-- Shallows: what a specialty is, and the way back to the core courses -->
-    <section class="section">
+    <section class="section" data-stop="Why specialise">
       <div class="wrap">
         <div class="section-head section-head--right" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span> Why specialise</p>
@@ -147,7 +152,7 @@
     </div>
 
     <!-- The fourteen specialties: filter chips and card grid -->
-    <section class="section" id="specialty-list">
+    <section class="section" id="specialty-list" data-stop="All fourteen">
       <div class="wrap">
         <div class="section-head" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="5"/><path d="m9 13.2-1.5 7.3 4.5-2.5 4.5 2.5-1.5-7.3"/></svg></span> All fourteen</p>
@@ -170,7 +175,7 @@
 
             <!-- TODO: owner to supply the details of each specialty (what it covers, prerequisites, duration, prices and packages). The one-line descriptions and the filter groups below are neutral placeholders written for this site. -->
             <ul class="spec-grid">
-              <li class="panel spec-card reveal" data-filter-item data-cats="depth">
+              <li class="panel spec-card reveal" data-filter-item data-cats="depth" data-stop="Deep Diver" data-stop-title="Deep Diver specialty, the recreational limit, 40 m" data-stop-tag="40 m" data-stop-short="40 m" data-stop-jump>
                 <span class="icon-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v14M7 12l5 5 5-5M5 21h14"/></svg></span>
                 <h3 class="spec-card__title">Deep Diver</h3>
                 <p class="spec-card__text">Planning and making deeper dives with confidence.</p>
@@ -259,7 +264,7 @@
 
           <!-- STOCK PHOTO (illustrative): https://www.pexels.com/photo/low-angle-shot-of-man-in-diving-gears-underwater-7001654/. Replace with the centre's own photo of a diver with an underwater camera when available. -->
           <figure class="photo photo--portrait photo--arch photo--lift split__drop reveal" data-file="assets/img/stock-diver-with-underwater-camera.jpg">
-            <img src="assets/img/stock-diver-with-underwater-camera.jpg" alt="A scuba diver in mid-water holding a large underwater camera with two strobe lights, the sun bursting through the surface behind" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/stock-diver-with-underwater-camera.jpg" srcset="assets/img/stock-diver-with-underwater-camera-480.webp 480w, assets/img/stock-diver-with-underwater-camera.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A scuba diver in mid-water holding a large underwater camera with two strobe lights, the sun bursting through the surface behind" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>Camera at the ready</figcaption>
           </figure>
         </div>
@@ -274,7 +279,7 @@
     </div>
 
     <!-- Mid-water: specialties on the local shore dives -->
-    <section class="section">
+    <section class="section" data-stop="On the reef">
       <div class="wrap">
         <div class="section-head section-head--right" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7.5 12c2-3.2 4.7-5 7.5-5s5 2 6.5 5c-1.5 3-3.7 5-6.5 5s-5.5-1.8-7.5-5z"/><path d="m7.5 12-5-4v8z"/><path d="M17.5 11h.01"/></svg></span> On the reef</p>
@@ -297,7 +302,7 @@
           </div>
 
           <figure class="photo photo--portrait photo--lift photo--tilt-l split__drop reveal" data-file="assets/img/jellyfish.jpg" style="--reveal-delay: 120ms">
-            <img src="assets/img/jellyfish.jpg" alt="A large translucent jellyfish with fine trailing tentacles, drifting in deep blue water" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/jellyfish.jpg" srcset="assets/img/jellyfish-480.webp 480w, assets/img/jellyfish.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A large translucent jellyfish with fine trailing tentacles, drifting in deep blue water" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>A jellyfish drifting by</figcaption>
           </figure>
         </div>
@@ -312,7 +317,7 @@
     </div>
 
     <!-- Deep water: specialties and the wrecks -->
-    <section class="section">
+    <section class="section" data-stop="On the wrecks" data-stop-title="On the wrecks, 30 m certification required" data-stop-tag="30 m cert">
       <div class="wrap">
         <div class="section-head" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17c1.5 0 1.5 1.5 3 1.5S7.5 17 9 17s1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5 1.5-1.5 3-1.5"/><path d="m5 14 1-3.5h12l1 3.5M8.5 10.5V7h6v3.5M11.5 7V4.5"/></svg></span> On the wrecks</p>
@@ -332,7 +337,7 @@
           </div>
 
           <figure class="photo photo--portrait photo--lift photo--tilt-r split__drop reveal" data-file="assets/img/zenobia-propeller.jpg" style="--reveal-delay: 120ms">
-            <img src="assets/img/zenobia-propeller.jpg" alt="A huge propeller of the Zenobia wreck, overgrown with marine life, with fish swimming past" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/zenobia-propeller.jpg" srcset="assets/img/zenobia-propeller-480.webp 480w, assets/img/zenobia-propeller.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A huge propeller of the Zenobia wreck, overgrown with marine life, with fish swimming past" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>The Zenobia's propeller</figcaption>
           </figure>
         </div>

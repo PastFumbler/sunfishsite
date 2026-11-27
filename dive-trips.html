@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..800&amp;family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&amp;display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-page="dive-trips">
+<body data-page="dive-trips" data-gauge="steps" data-gauge-label="Dive trips on this page">
   <div class="ocean" id="ocean" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -70,9 +70,14 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="dive-trips.html" aria-current="page">Dive Trips</a></li>
             <li><a href="try-diving.html">Try Diving</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="specialties.html">Specialties</a></li>
-            <li><a href="instructor-courses.html">Instructor Courses</a></li>
+            <!-- Courses group: one entry with a drop-down on wide screens, three plain links in the phone menu -->
+            <li class="has-sub"><a href="courses.html">Courses</a>
+              <button class="site-nav__more" type="button" aria-expanded="false" aria-controls="nav-courses-sub"><span class="visually-hidden">More courses</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9.5 6 6 6-6"/></svg></button>
+              <ul class="site-nav__sub" id="nav-courses-sub">
+                <li><a href="specialties.html">Specialties</a></li>
+                <li><a href="instructor-courses.html">Instructor Courses</a></li>
+              </ul>
+            </li>
             <li><a href="dive-centre.html">Dive Centre</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="contact.html">Contact</a></li>
@@ -95,7 +100,7 @@
   <main id="main">
 
     <!-- Surface: page hero -->
-    <div class="page-hero">
+    <div class="page-hero" data-stop="Dive Trips">
       <div class="wrap split split--wide-left">
         <div>
           <div data-tone-auto>
@@ -116,7 +121,7 @@
           </div>
         </div>
         <figure class="photo photo--portrait photo--arch photo--lift split__drop reveal" data-file="assets/img/konnos-bay-cavo-greko.jpg" style="--reveal-delay: 150ms">
-          <img src="assets/img/konnos-bay-cavo-greko.jpg" alt="Looking down past a bare tree on Konnos Bay at Cavo Greko: clear turquoise water and a small beach lined with sun umbrellas" loading="eager" fetchpriority="high" width="675" height="844">
+          <img src="assets/img/konnos-bay-cavo-greko.jpg" srcset="assets/img/konnos-bay-cavo-greko-480.webp 480w, assets/img/konnos-bay-cavo-greko.webp 675w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Looking down past a bare tree on Konnos Bay at Cavo Greko: clear turquoise water and a small beach lined with sun umbrellas" loading="eager" fetchpriority="high" width="675" height="844">
           <figcaption>Konnos Bay, Cavo Greko</figcaption>
         </figure>
       </div>
@@ -130,7 +135,7 @@
     </div>
 
     <!-- Local dives: the nine shore sites around Cavo Greko -->
-    <section class="section" id="local-dives" aria-labelledby="local-dives-title">
+    <section class="section" id="local-dives" aria-labelledby="local-dives-title" data-stop="Local dives" data-stop-title="Local dives: nine sites, all from the shore" data-stop-tag="9 shore sites">
       <div class="wrap">
         <div class="section-head section-head--right reveal" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span> Local dives</p>
@@ -142,7 +147,7 @@
             <p>There is something here for beginners and for experienced divers alike. Tell us what you have dived so far and what you would like to see, and we will suggest the sites to suit you.</p>
           </div>
           <figure class="photo photo--portrait photo--lift photo--tilt-l split__drop reveal" data-file="assets/img/green-bay-statues.jpg" style="--reveal-delay: 120ms">
-            <img src="assets/img/green-bay-statues.jpg" alt="Statues and columns standing on the sandy seabed at Green Bay" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/green-bay-statues.jpg" srcset="assets/img/green-bay-statues-480.webp 480w, assets/img/green-bay-statues.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Statues and columns standing on the sandy seabed at Green Bay" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>The statues of Green Bay</figcaption>
           </figure>
         </div>
@@ -196,7 +201,7 @@
         <ul class="card-grid card-grid--stagger">
           <li class="panel card reveal" id="site-green-bay">
             <figure class="photo photo--landscape" data-file="assets/img/site-green-bay.jpg">
-              <img src="assets/img/site-green-bay.jpg" alt="Statues and columns standing on the sandy seabed at Green Bay" loading="lazy" decoding="async" width="1080" height="720">
+              <img src="assets/img/site-green-bay.jpg" srcset="assets/img/site-green-bay-480.webp 480w, assets/img/site-green-bay.webp 1080w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Statues and columns standing on the sandy seabed at Green Bay" loading="lazy" decoding="async" width="1080" height="720">
             </figure>
             <div class="card__body">
               <h3 class="card__title">Green Bay</h3>
@@ -206,7 +211,7 @@
           </li>
           <li class="panel card reveal" id="site-blue-haze" style="--reveal-delay: 80ms">
             <figure class="photo photo--landscape" data-file="assets/img/site-blue-haze.jpg">
-              <img src="assets/img/site-blue-haze.jpg" alt="Two divers at the surface in clear turquoise water beside the rocky shore at Blue Haze" loading="lazy" decoding="async" width="1200" height="800">
+              <img src="assets/img/site-blue-haze.jpg" srcset="assets/img/site-blue-haze-480.webp 480w, assets/img/site-blue-haze.webp 1200w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Two divers at the surface in clear turquoise water beside the rocky shore at Blue Haze" loading="lazy" decoding="async" width="1200" height="800">
             </figure>
             <div class="card__body">
               <h3 class="card__title">Blue Haze</h3>
@@ -216,7 +221,7 @@
           </li>
           <li class="panel card reveal" id="site-the-caves" style="--reveal-delay: 160ms">
             <figure class="photo photo--landscape" data-file="assets/img/site-the-caves.jpg">
-              <img src="assets/img/site-the-caves.jpg" alt="Looking out through the mouth of an underwater cave onto sunlit sand at The Caves" loading="lazy" decoding="async" width="640" height="427">
+              <img src="assets/img/site-the-caves.jpg" srcset="assets/img/site-the-caves-480.webp 480w, assets/img/site-the-caves.webp 640w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Looking out through the mouth of an underwater cave onto sunlit sand at The Caves" loading="lazy" decoding="async" width="640" height="427">
             </figure>
             <div class="card__body">
               <h3 class="card__title">The Caves</h3>
@@ -226,7 +231,7 @@
           </li>
           <li class="panel card reveal" id="site-the-canyon">
             <figure class="photo photo--landscape" data-file="assets/img/site-the-canyon.jpg">
-              <img src="assets/img/site-the-canyon.jpg" alt="Divers climbing down the rocks to the clear water of The Canyon" loading="lazy" decoding="async" width="960" height="640">
+              <img src="assets/img/site-the-canyon.jpg" srcset="assets/img/site-the-canyon-480.webp 480w, assets/img/site-the-canyon.jpg 960w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Divers climbing down the rocks to the clear water of The Canyon" loading="lazy" decoding="async" width="960" height="640">
             </figure>
             <div class="card__body">
               <h3 class="card__title">The Canyon</h3>
@@ -236,7 +241,7 @@
           </li>
           <li class="panel card reveal" id="site-chapel-bay" style="--reveal-delay: 80ms">
             <figure class="photo photo--landscape" data-file="assets/img/site-chapel-bay.jpg">
-              <img src="assets/img/site-chapel-bay.jpg" alt="A shoal of small silver fish over an algae-covered rock just below the surface at Chapel Bay" loading="lazy" decoding="async" width="1024" height="683">
+              <img src="assets/img/site-chapel-bay.jpg" srcset="assets/img/site-chapel-bay-480.webp 480w, assets/img/site-chapel-bay.webp 1024w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A shoal of small silver fish over an algae-covered rock just below the surface at Chapel Bay" loading="lazy" decoding="async" width="1024" height="683">
             </figure>
             <div class="card__body">
               <h3 class="card__title">Chapel Bay</h3>
@@ -246,7 +251,7 @@
           </li>
           <li class="panel card reveal" id="site-konnos-point" style="--reveal-delay: 160ms">
             <figure class="photo photo--landscape" data-file="assets/img/site-konnos-point.jpg">
-              <img src="assets/img/site-konnos-point.jpg" alt="Fish over pale boulders and seagrass in blue water at Konnos Point" loading="lazy" decoding="async" width="935" height="623">
+              <img src="assets/img/site-konnos-point.jpg" srcset="assets/img/site-konnos-point-480.webp 480w, assets/img/site-konnos-point.webp 935w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Fish over pale boulders and seagrass in blue water at Konnos Point" loading="lazy" decoding="async" width="935" height="623">
             </figure>
             <div class="card__body">
               <h3 class="card__title">Konnos Point</h3>
@@ -256,7 +261,7 @@
           </li>
           <li class="panel card reveal" id="site-paramount">
             <figure class="photo photo--landscape" data-file="assets/img/site-paramount.jpg">
-              <img src="assets/img/site-paramount.jpg" alt="Sunlight falling through blue water from the surface at Paramount" loading="lazy" decoding="async" width="640" height="427">
+              <img src="assets/img/site-paramount.jpg" srcset="assets/img/site-paramount-480.webp 480w, assets/img/site-paramount.webp 640w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Sunlight falling through blue water from the surface at Paramount" loading="lazy" decoding="async" width="640" height="427">
             </figure>
             <div class="card__body">
               <h3 class="card__title">Paramount</h3>
@@ -266,7 +271,7 @@
           </li>
           <li class="panel card reveal" id="site-nissia" style="--reveal-delay: 80ms">
             <figure class="photo photo--landscape" data-file="assets/img/site-nissia.jpg">
-              <img src="assets/img/site-nissia.jpg" alt="A diver hovering over seagrass and sand at Nissia" loading="lazy" decoding="async" width="894" height="596">
+              <img src="assets/img/site-nissia.jpg" srcset="assets/img/site-nissia-480.webp 480w, assets/img/site-nissia.webp 894w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A diver hovering over seagrass and sand at Nissia" loading="lazy" decoding="async" width="894" height="596">
             </figure>
             <div class="card__body">
               <h3 class="card__title">Nissia</h3>
@@ -276,7 +281,7 @@
           </li>
           <li class="panel card reveal" id="site-shallow-reef" style="--reveal-delay: 160ms">
             <figure class="photo photo--landscape" data-file="assets/img/site-shallow-reef.jpg">
-              <img src="assets/img/site-shallow-reef.jpg" alt="Ornate wrasse beside an algae-covered rock just below the surface at Shallow Reef" loading="lazy" decoding="async" width="1200" height="800">
+              <img src="assets/img/site-shallow-reef.jpg" srcset="assets/img/site-shallow-reef-480.webp 480w, assets/img/site-shallow-reef.webp 1200w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Ornate wrasse beside an algae-covered rock just below the surface at Shallow Reef" loading="lazy" decoding="async" width="1200" height="800">
             </figure>
             <div class="card__body">
               <h3 class="card__title">Shallow Reef</h3>
@@ -313,7 +318,7 @@
     </div>
 
     <!-- Deeper down: the three wrecks -->
-    <section class="section" id="wrecks" aria-labelledby="wrecks-title">
+    <section class="section" id="wrecks" aria-labelledby="wrecks-title" data-stop="Wrecks" data-stop-title="Three wrecks, deeper down">
       <div class="wrap">
         <div class="section-head section-head--right reveal" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 17c1.5 0 1.5 1.5 3 1.5S7.5 17 9 17s1.5 1.5 3 1.5 1.5-1.5 3-1.5 1.5 1.5 3 1.5 1.5-1.5 3-1.5"/><path d="m5 14 1-3.5h12l1 3.5M8.5 10.5V7h6v3.5M11.5 7V4.5"/></svg></span> Wrecks</p>
@@ -331,10 +336,10 @@
       <div class="wrap">
         <h2 class="visually-hidden" id="wreck-trips-title">The wreck trips</h2>
         <div class="feature-cards">
-          <article id="wreck-liberty" class="panel feature-card reveal">
+          <article id="wreck-liberty" class="panel feature-card reveal" data-stop="Liberty" data-stop-title="Liberty wreck, 30 m certification required" data-stop-tag="30 m cert">
             <div class="feature-card__media">
               <figure class="photo photo--landscape" data-file="assets/img/wreck-liberty.jpg">
-                <img src="assets/img/wreck-liberty.jpg" alt="The wreck of the Liberty seen from above, sitting upright on the sandy seabed with its masts still standing" loading="lazy" decoding="async" width="1000" height="750">
+                <img src="assets/img/wreck-liberty.jpg" srcset="assets/img/wreck-liberty.webp 1000w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="The wreck of the Liberty seen from above, sitting upright on the sandy seabed with its masts still standing" loading="lazy" decoding="async" width="1000" height="750">
               </figure>
             </div>
             <div class="feature-card__body">
@@ -352,10 +357,10 @@
             </div>
           </article>
 
-          <article id="wreck-nemesis-iii" class="panel feature-card feature-card--flip reveal">
+          <article id="wreck-nemesis-iii" class="panel feature-card feature-card--flip reveal" data-stop="Nemesis III" data-stop-title="Nemesis III wreck, 30 m certification required" data-stop-tag="30 m cert">
             <div class="feature-card__media">
               <figure class="photo photo--landscape" data-file="assets/img/wreck-nemesis-iii.jpg">
-                <img src="assets/img/wreck-nemesis-iii.jpg" alt="Looking down on the deck of the Nemesis wreck, with a diver beside the mast and its rigging" loading="lazy" decoding="async" width="900" height="600">
+                <img src="assets/img/wreck-nemesis-iii.jpg" srcset="assets/img/wreck-nemesis-iii.webp 900w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Looking down on the deck of the Nemesis wreck, with a diver beside the mast and its rigging" loading="lazy" decoding="async" width="900" height="600">
               </figure>
             </div>
             <div class="feature-card__body">
@@ -370,10 +375,10 @@
             </div>
           </article>
 
-          <article id="wreck-zenobia" class="panel feature-card reveal">
+          <article id="wreck-zenobia" class="panel feature-card reveal" data-stop="Zenobia" data-stop-title="Zenobia wreck, 30 m certification required" data-stop-tag="30 m cert">
             <div class="feature-card__media">
               <figure class="photo photo--landscape" data-file="assets/img/wreck-zenobia-propellers.jpg">
-                <img src="assets/img/wreck-zenobia-propellers.jpg" alt="Two divers above one of the two huge propellers of the Zenobia wreck" loading="lazy" decoding="async" width="1000" height="750">
+                <img src="assets/img/wreck-zenobia-propellers.jpg" srcset="assets/img/wreck-zenobia-propellers.webp 1000w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Two divers above one of the two huge propellers of the Zenobia wreck" loading="lazy" decoding="async" width="1000" height="750">
                 <figcaption>One of the Zenobia's two propellers</figcaption>
               </figure>
             </div>

@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..800&amp;family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&amp;display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-page="dive-centre">
+<body data-page="dive-centre" data-gauge="steps" data-gauge-label="Sections of this page">
   <div class="ocean" id="ocean" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -70,9 +70,14 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="dive-trips.html">Dive Trips</a></li>
             <li><a href="try-diving.html">Try Diving</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="specialties.html">Specialties</a></li>
-            <li><a href="instructor-courses.html">Instructor Courses</a></li>
+            <!-- Courses group: one entry with a drop-down on wide screens, three plain links in the phone menu -->
+            <li class="has-sub"><a href="courses.html">Courses</a>
+              <button class="site-nav__more" type="button" aria-expanded="false" aria-controls="nav-courses-sub"><span class="visually-hidden">More courses</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9.5 6 6 6-6"/></svg></button>
+              <ul class="site-nav__sub" id="nav-courses-sub">
+                <li><a href="specialties.html">Specialties</a></li>
+                <li><a href="instructor-courses.html">Instructor Courses</a></li>
+              </ul>
+            </li>
             <li><a href="dive-centre.html" aria-current="page">Dive Centre</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="contact.html">Contact</a></li>
@@ -95,7 +100,7 @@
   <main id="main">
 
     <!-- Surface: page hero -->
-    <div class="page-hero">
+    <div class="page-hero" data-stop="Dive Centre">
       <div class="wrap split split--wide-left">
         <div>
           <div data-tone-auto>
@@ -112,7 +117,7 @@
           </div>
         </div>
         <figure class="photo photo--portrait photo--arch photo--lift split__drop reveal" data-file="assets/img/dive-centre-shop-front.jpg" style="--reveal-delay: 150ms">
-          <img src="assets/img/dive-centre-shop-front.jpg" alt="The Sunfish Divers shop front: the Sunfish Divers sign above windows decorated with underwater scenes" loading="eager" fetchpriority="high" width="720" height="900">
+          <img src="assets/img/dive-centre-shop-front.jpg" srcset="assets/img/dive-centre-shop-front-480.webp 480w, assets/img/dive-centre-shop-front.webp 720w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="The Sunfish Divers shop front: the Sunfish Divers sign above windows decorated with underwater scenes" loading="eager" fetchpriority="high" width="720" height="900">
           <figcaption>The shop in Ayia Napa</figcaption>
         </figure>
       </div>
@@ -126,7 +131,7 @@
     </div>
 
     <!-- The six services: icon feature grid, shop counter first, cylinders and servicing below -->
-    <section class="section" id="services" aria-labelledby="services-title">
+    <section class="section" id="services" aria-labelledby="services-title" data-stop="What we do">
       <div class="wrap">
         <div class="section-head section-head--right reveal" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.5 8h13l-1 12h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></span> What we do</p>
@@ -176,7 +181,7 @@
     </div>
 
     <!-- In the shop: buy or hire -->
-    <section class="section" aria-labelledby="shop-title">
+    <section class="section" aria-labelledby="shop-title" data-stop="In the shop">
       <div class="wrap split split--wide-left">
         <div>
           <div class="section-head reveal" data-tone-auto>
@@ -197,7 +202,7 @@
           </div>
         </div>
         <figure class="photo photo--pano photo--print reveal" data-file="assets/img/dive-centre-shop-interior.jpg" style="--reveal-delay: 120ms; --photo-pos: 20% 50%">
-          <img src="assets/img/dive-centre-shop-interior.jpg" alt="Inside the shop: fins, masks, snorkels and other equipment on white shelves and in glass cabinets, with wetsuits hanging by the counter" loading="lazy" decoding="async" width="960" height="325">
+          <img src="assets/img/dive-centre-shop-interior.jpg" srcset="assets/img/dive-centre-shop-interior.webp 960w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Inside the shop: fins, masks, snorkels and other equipment on white shelves and in glass cabinets, with wetsuits hanging by the counter" loading="lazy" decoding="async" width="960" height="325">
           <figcaption>Inside the shop</figcaption>
         </figure>
       </div>
@@ -211,7 +216,7 @@
     </div>
 
     <!-- Your own kit: air fills, cylinder inspections, servicing -->
-    <section class="section" aria-labelledby="care-title">
+    <section class="section" aria-labelledby="care-title" data-stop="Fills and servicing">
       <div class="wrap">
         <div class="section-head section-head--right reveal" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="8" y="7.5" width="8" height="13.5" rx="3.5"/><path d="M10.5 7.5V4.5h3v3M13.5 5.5H17"/></svg></span> Fills and servicing</p>
@@ -241,7 +246,7 @@
     </div>
 
     <!-- Where to find the shop: address and opening hours -->
-    <section class="section" id="find-us" aria-labelledby="find-title">
+    <section class="section" id="find-us" aria-labelledby="find-title" data-stop="Find the shop" data-stop-title="Where to find the shop">
       <div class="wrap">
         <div class="section-head reveal" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span> Where to find the shop</p>

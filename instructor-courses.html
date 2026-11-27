@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..800&amp;family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&amp;display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-page="instructor-courses">
+<body data-page="instructor-courses" data-gauge="steps" data-gauge-label="Career ladder">
   <div class="ocean" id="ocean" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -70,9 +70,14 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="dive-trips.html">Dive Trips</a></li>
             <li><a href="try-diving.html">Try Diving</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="specialties.html">Specialties</a></li>
-            <li><a href="instructor-courses.html" aria-current="page">Instructor Courses</a></li>
+            <!-- Courses group: one entry with a drop-down on wide screens, three plain links in the phone menu -->
+            <li class="has-sub has-current"><a href="courses.html">Courses</a>
+              <button class="site-nav__more" type="button" aria-expanded="false" aria-controls="nav-courses-sub"><span class="visually-hidden">More courses</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9.5 6 6 6-6"/></svg></button>
+              <ul class="site-nav__sub" id="nav-courses-sub">
+                <li><a href="specialties.html">Specialties</a></li>
+                <li><a href="instructor-courses.html" aria-current="page">Instructor Courses</a></li>
+              </ul>
+            </li>
             <li><a href="dive-centre.html">Dive Centre</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="contact.html">Contact</a></li>
@@ -95,7 +100,7 @@
   <main id="main">
 
     <!-- Surface: page hero -->
-    <div class="page-hero">
+    <div class="page-hero" data-stop="Divemaster">
       <div class="wrap split split--wide-left">
         <div>
           <div data-tone-auto>
@@ -113,7 +118,7 @@
         </div>
         <!-- PADI course artwork, as used on the live Instructor Development Course page: confirm usage rights before launch -->
         <figure class="photo photo--portrait photo--arch photo--lift split__drop reveal" data-file="assets/img/padi-idc-course.jpg" style="--reveal-delay: 150ms">
-          <img src="assets/img/padi-idc-course.jpg" alt="A diver in full scuba equipment seen from behind at the stern of a boat, looking towards two divers in the water" loading="eager" fetchpriority="high" width="675" height="844">
+          <img src="assets/img/padi-idc-course.jpg" srcset="assets/img/padi-idc-course-480.webp 480w, assets/img/padi-idc-course.webp 675w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A diver in full scuba equipment seen from behind at the stern of a boat, looking towards two divers in the water" loading="eager" fetchpriority="high" width="675" height="844">
           <figcaption>PADI Instructor Development Course</figcaption>
         </figure>
       </div>
@@ -156,7 +161,7 @@
     </div>
 
     <!-- Getting deeper: PADI Assistant Instructor Course -->
-    <section class="section" id="assistant-instructor" aria-labelledby="ai-title">
+    <section class="section" id="assistant-instructor" aria-labelledby="ai-title" data-stop="Assistant Instructor">
       <div class="wrap">
         <div class="section-head reveal" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v14M7 12l5 5 5-5M5 21h14"/></svg></span> A course in its own right</p>
@@ -176,7 +181,7 @@
           </div>
           <!-- STOCK PHOTO (illustrative): https://www.pexels.com/photo/two-scuba-divers-floating-in-depths-of-ocean-in-sun-rays-11060853/. Replace with the centre's own photo of an Assistant Instructor Course in progress when available. -->
           <figure class="photo photo--portrait photo--print photo--tilt-r split__drop reveal" data-file="assets/img/stock-two-divers-in-sun-rays.jpg" style="--reveal-delay: 120ms">
-            <img src="assets/img/stock-two-divers-in-sun-rays.jpg" alt="Two scuba divers upright in mid-water beneath bright sun rays: one, in a red top, faces the other, who holds out a hand" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/stock-two-divers-in-sun-rays.jpg" srcset="assets/img/stock-two-divers-in-sun-rays-480.webp 480w, assets/img/stock-two-divers-in-sun-rays.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Two scuba divers upright in mid-water beneath bright sun rays: one, in a red top, faces the other, who holds out a hand" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>Under the sun rays</figcaption>
           </figure>
         </div>
@@ -205,7 +210,7 @@
 
           <!-- TODO: details from live site (content, duration and prerequisites of each IDC part) -->
           <ol class="steps" aria-label="The four parts of the PADI Instructor Development Course">
-            <li class="panel step reveal">
+            <li class="panel step reveal" data-stop="EFR Instructor" data-stop-title="Emergency First Response Instructor">
               <h3 class="step__title">Emergency First Response Instructor</h3>
               <p class="step__text">Where the programme begins.</p>
             </li>
@@ -213,11 +218,11 @@
               <h3 class="step__title">Assistant Instructor</h3>
               <p class="step__text">Also offered as a course in its own right.</p>
             </li>
-            <li class="panel step reveal" style="--reveal-delay: 200ms">
+            <li class="panel step reveal" style="--reveal-delay: 200ms" data-stop="OW Scuba Instructor" data-stop-title="Open Water Scuba Instructor">
               <h3 class="step__title">Open Water Scuba Instructor</h3>
               <p class="step__text">The third part of the programme.</p>
             </li>
-            <li class="panel step reveal" style="--reveal-delay: 300ms">
+            <li class="panel step reveal" style="--reveal-delay: 300ms" data-stop="MSD Trainer" data-stop-title="Master Scuba Diver Trainer">
               <h3 class="step__title">Master Scuba Diver Trainer</h3>
               <p class="step__text">The fourth part, and the deepest point of the IDC.</p>
             </li>
@@ -250,7 +255,7 @@
     </div>
 
     <!-- Deep water: Course Director profile -->
-    <section class="section" aria-labelledby="director-title">
+    <section class="section" aria-labelledby="director-title" data-stop="Course Director">
       <div class="wrap">
         <div class="section-head section-head--right reveal" data-tone-auto>
           <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.8 3.3-6 7-6s6.4 2.2 7 6"/></svg></span> Meet the Course Director</p>
@@ -259,7 +264,7 @@
         <div class="panel profile panel--wide panel--right reveal">
           <div class="profile__portrait">
             <figure class="photo" data-file="assets/img/dena-asimenou-course-director.jpg">
-              <img src="assets/img/dena-asimenou-course-director.jpg" alt="Dena Asimenou, PADI Course Director at Sunfish Divers, smiling in a wetsuit on the deck of a dive boat at night" loading="lazy" decoding="async" width="800" height="1000">
+              <img src="assets/img/dena-asimenou-course-director.jpg" srcset="assets/img/dena-asimenou-course-director-480.webp 480w, assets/img/dena-asimenou-course-director.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Dena Asimenou, PADI Course Director at Sunfish Divers, smiling in a wetsuit on the deck of a dive boat at night" loading="lazy" decoding="async" width="800" height="1000">
             </figure>
           </div>
           <div class="profile__body">

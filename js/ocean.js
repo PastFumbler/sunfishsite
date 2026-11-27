@@ -192,7 +192,7 @@
   var DEPTH_USE = [
     ['.ocean__water', 0, 1], ['.ocean__rays', 0, 0.36], ['.ocean__surface', 0, 0.36], ['.ocean__glitter', 0, 0.2],
     ['.ocean__snow', 0.46, 0.64], ['.ocean__vignette', 0.46, 0.8], ['.ocean__torch', 0.69, 0.81], ['.torch-glow', 0.69, 0.81],
-    ['.depth-hud__fill', 0, 1], ['.depth-hud__dot', 0, 1], ['[data-depth]', 0, 1]
+    ['[data-depth]', 0, 1]
   ];
   /* Phones (state.small): the light path. A custom property that changes costs a style
      recalculation of the calc() expressions that read it; on a slow phone the six layers
@@ -424,39 +424,107 @@
   }
 
   /* ---------------------------------------------------------------------
-     5  Depth HUD: <nav class="depth-hud" aria-label="Depth gauge">
+     5  Gauge: <nav class="depth-hud">, one component for every page.
+        The page supplies the stops; nothing about a page is written here.
+
+        On <body>:
+          data-gauge="depth"      a depth scale. The big figure is a depth, and it
+                                  never leaves the scale: it ends at the last stop
+                                  that has a value.
+          data-gauge="steps"      no scale (a career ladder, the sections of a page):
+                                  the big figure is the step, "2/5".
+          data-gauge="off"        no gauge on this page.
+          data-gauge-reading="stops"  depth gauges: the figure is that of the stop the page
+                                  is at (limits, not places: 18 m, then 30 m). Without it
+                                  the figure runs evenly from one stop to the next.
+          data-gauge-unit="m"     unit of the values (depth gauges)
+          data-gauge-label="..."  name of the gauge for screen readers
+
+        On each element where a stop begins (document order = order of the stops;
+        the first stop always stands for the top of the page):
+          data-stop="Open Water"          the name in the list: keep it short
+          data-stop-title="..."           the full name (screen readers, tooltip); default: the name
+          data-stop-value="18"            the figure of this stop on the scale (depth gauges)
+          data-stop-tag="30 m cert"       a short note shown instead of a figure
+          data-stop-short="30 m"          what the narrow gauge shows (default: value, else the step number)
+          data-stop-note                  a stop without a figure of its own: shown as a badge,
+                                          and the reading stays where it was
+          data-stop-jump                  not a stop on the way down: a shortcut listed last
      --------------------------------------------------------------------- */
-  var hud = { nav: null, nums: [], names: [], btns: [], toggle: null, open: false, targets: [], hasSections: false, flag: 0 };
+  var hud = { nav: null, nums: [], names: [], btns: [], track: null, toggle: null, open: false, flag: 0, pos: -1 };
+  var gauge = { mode: 'depth', held: false, unit: 'm', label: 'Depth gauge', stops: [], jumps: [], rows: [] };
+
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function readGauge() {
+    var b = doc.body;
+    gauge.mode = b.getAttribute('data-gauge') || 'depth';
+    gauge.unit = b.getAttribute('data-gauge-unit') || (gauge.mode === 'depth' ? 'm' : '');
+    gauge.label = b.getAttribute('data-gauge-label') || (gauge.mode === 'depth' ? 'Depth gauge' : 'Page guide');
+    gauge.held = b.getAttribute('data-gauge-reading') === 'stops';
+    gauge.stops = [];
+    gauge.jumps = [];
+    if (gauge.mode !== 'off') all('[data-stop]').forEach(function (el) {
+      var v = el.getAttribute('data-stop-value');
+      var s = {
+        el: el,
+        name: el.getAttribute('data-stop') || '',
+        title: el.getAttribute('data-stop-title') || el.getAttribute('data-stop') || '',
+        titled: el.hasAttribute('data-stop-title'),
+        value: v !== null && v !== '' && isFinite(+v) ? +v : null,
+        tag: el.getAttribute('data-stop-tag') || '',
+        short: el.getAttribute('data-stop-short') || '',
+        note: el.hasAttribute('data-stop-note'),
+        top: 0, go: 0
+      };
+      if (!s.name) return;
+      if (gauge.mode !== 'depth') s.value = null;
+      (el.hasAttribute('data-stop-jump') ? gauge.jumps : gauge.stops).push(s);
+    });
+    gauge.rows = gauge.stops.concat(gauge.jumps);
+  }
 
   function buildHud() {
-    var nav = make('nav', 'depth-hud');
-    nav.setAttribute('aria-label', 'Depth gauge');
-    var rows = ZONES.map(function (z, i) {
-      /* the label starts with the visible text ("Shallow reef 5 m") and adds where the zone ends */
-      return '<li><button type="button" class="depth-hud__btn" data-hud-zone="' + i + '" aria-label="' + z.name + ' ' + z.from + ' m to ' + z.to + ' m">' +
-        '<span class="depth-hud__name">' + z.name + '</span> <span class="depth-hud__m">' + z.from + '<small> m</small></span></button></li>';
+    readGauge();
+    if (gauge.stops.length < 2) return;                       // data-gauge="off", or a page without stops: no gauge
+    var depth = gauge.mode === 'depth', n = gauge.stops.length;
+    var nav = make('nav', 'depth-hud depth-hud--' + (depth ? 'depth' : 'steps'));
+    nav.setAttribute('aria-label', gauge.label);
+    var rows = gauge.rows.map(function (s, i) {
+      var jump = i >= n;
+      var fig = s.value !== null ? s.value + '<small> ' + esc(gauge.unit) + '</small>' : esc(s.tag);
+      var short = s.short ? esc(s.short) : s.value !== null ? fig : s.note ? '+' : jump ? '&rarr;' : String(i + 1);
+      /* the label starts with the visible text ("Shallow reef 5 m") */
+      var label = s.title + (s.value !== null ? ' ' + s.value + ' ' + gauge.unit : s.tag && !s.titled ? ', ' + s.tag : '');   // a full name given by the page already says what the note says
+      return '<li><button type="button" class="depth-hud__btn' + (s.note ? ' is-note' : '') + (jump ? ' is-jump' : '') + (fig ? '' : ' is-bare') +
+        '" data-hud-stop="' + i + '" aria-label="' + esc(label) + '">' +
+        '<span class="depth-hud__name">' + esc(s.name) + (s.value === null && s.tag ? '<small class="depth-hud__t" aria-hidden="true"> ' + esc(s.tag) + '</small>' : '') +
+        '</span> <span class="depth-hud__m">' + fig + '</span>' +
+        '<span class="depth-hud__s" aria-hidden="true">' + short + '</span></button></li>';
     }).join('');
-    var reading = '<span class="depth-hud__num" data-hud-num>0</span><span class="depth-hud__unit"> m</span> <span class="depth-hud__zone" data-hud-name>' + ZONES[0].name + '</span>';
+    var reading = '<span class="depth-hud__num" data-hud-num>' + (depth ? '0' : '1') + '</span><span class="depth-hud__unit">' +
+      (depth ? ' ' + esc(gauge.unit) : '/' + n) + '</span> <span class="depth-hud__zone" data-hud-name>' + esc(gauge.stops[0].name) + '</span>';
     nav.innerHTML =
-      '<p class="depth-hud__read"><span class="visually-hidden">Current depth: </span>' + reading + '</p>' +
+      '<p class="depth-hud__read"><span class="visually-hidden">' + (depth ? 'Current depth: ' : 'Step ') + '</span>' + reading + '</p>' +
       '<button type="button" class="depth-hud__toggle" aria-expanded="false" aria-controls="depth-hud-zones">' + reading +
-        '<span class="visually-hidden">. Show the depth zones</span>' +
+        '<span class="visually-hidden">. Show the ' + (depth ? 'depth stops' : 'steps') + '</span>' +
         '<svg class="depth-hud__chev" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 14.5 6-6 6 6"/></svg></button>' +
       '<div class="depth-hud__panel" id="depth-hud-zones"><div class="depth-hud__rows">' +
-        '<span class="depth-hud__track" aria-hidden="true"><span class="depth-hud__fill"></span><span class="depth-hud__dot"></span></span>' +
+        '<span class="depth-hud__track" aria-hidden="true" style="--hud-n:' + gauge.rows.length + '"><span class="depth-hud__fill"></span><span class="depth-hud__dot"></span></span>' +
         '<ul class="depth-hud__list">' + rows + '</ul></div></div>';
     doc.body.appendChild(nav);
 
     hud.nav = nav;
     hud.nums = all('[data-hud-num]', nav);
     hud.names = all('[data-hud-name]', nav);
-    hud.btns = all('[data-hud-zone]', nav);
+    hud.btns = all('[data-hud-stop]', nav);
+    hud.track = nav.querySelector('.depth-hud__track');
     hud.toggle = nav.querySelector('.depth-hud__toggle');
 
     nav.addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('[data-hud-zone]') : null;
+      var btn = e.target.closest ? e.target.closest('[data-hud-stop]') : null;
       if (btn) {
-        goToZone(parseInt(btn.getAttribute('data-hud-zone'), 10));
+        goToStop(parseInt(btn.getAttribute('data-hud-stop'), 10));
         if (hud.open) { hudOpen(false); hud.toggle.focus(); }
         return;
       }
@@ -473,7 +541,7 @@
       if (hud.open && !nav.contains(e.target)) hudOpen(false);
     }, { passive: true });
 
-    /* compact gauge: the zone name that slides out on hover / focus can be put away
+    /* compact gauge: the name that slides out on hover / focus can be put away
        with Escape (also when only the mouse is over it, hence the document listener);
        it comes back once the pointer or the focus has left the button */
     doc.addEventListener('keydown', function (e) {
@@ -493,26 +561,16 @@
     hud.toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
-  /* Where each zone button scrolls to: the matching <section data-zone> when the
-     page has one, otherwise the scroll position where that depth begins. */
-  function hudMeasure() {
-    var pad = parseFloat(win.getComputedStyle(root).scrollPaddingTop) || 0;
-    var sy = win.scrollY || 0;
-    hud.hasSections = false;
-    hud.targets = ZONES.map(function (z, i) {
-      var sec = doc.querySelector('[data-zone="' + z.key + '"]');
-      if (sec) {
-        hud.hasSections = true;
-        return { top: i === 0 ? 0 : Math.max(0, Math.round(sec.getBoundingClientRect().top + sy - pad)), section: true };
-      }
-      return null;                                         // filled in below, once the depth map is known
-    });
-
-    /* pages with a section per zone: depth follows the sections (see section 3) */
-    var knots = [[0, 0]], ok = hud.hasSections, i;
+  /* The water (not the gauge): on a page with a section per zone of the sea, the
+     depth of the water follows those sections (see section 3); otherwise it is
+     plain scroll progress, or the filter map while a filter is on. */
+  function zoneMeasure(pad, sy) {
+    var knots = [[0, 0]], ok = true, i, sec, top;
     for (i = 1; ok && i < ZONES.length; i++) {
-      if (!hud.targets[i] || hud.targets[i].top < knots[i - 1][0] + 40) ok = false;
-      else knots.push([hud.targets[i].top, ZONES[i].from / MAX_DEPTH]);
+      sec = doc.querySelector('[data-zone="' + ZONES[i].key + '"]');
+      top = sec ? Math.max(0, Math.round(sec.getBoundingClientRect().top + sy - pad)) : -1;
+      if (top < knots[i - 1][0] + 40) ok = false;
+      else knots.push([top, ZONES[i].from / MAX_DEPTH]);
     }
     if (ok && state.maxScroll >= knots[knots.length - 1][0] + 40) {
       knots.push([state.maxScroll, 1]);
@@ -520,14 +578,56 @@
     } else {
       depthMap = filterMap();
     }
-    for (i = 0; i < ZONES.length; i++) {
-      if (!hud.targets[i]) hud.targets[i] = { top: i === 0 ? 0 : Math.ceil(scrollAt(ZONES[i].from / MAX_DEPTH)) + 1, section: false };
+  }
+
+  /* Where each stop begins: the scroll position at which its element reaches the
+     header. A stop near the foot of the page that can never get that far up is
+     moved to where it can, so every stop is reached in turn and the last one at
+     the latest when the page is scrolled to its end. */
+  function hudMeasure() {
+    var pad = parseFloat(win.getComputedStyle(root).scrollPaddingTop) || 0;
+    var sy = win.scrollY || 0, max = state.maxScroll, i, s, n = gauge.stops.length;
+    zoneMeasure(pad, sy);
+    if (!hud.nav) return;
+    function topOf(stop, fallback) {
+      if (!stop.el.getClientRects().length) return fallback;                    // hidden (a filtered card)
+      return Math.max(0, Math.round(stop.el.getBoundingClientRect().top + sy - pad));
     }
+    /* A stop counts as reached when its element is a third of the way down the screen
+       (go: where a click on the stop scrolls to, the element under the header; top: where
+       the stop begins). On a page with a section per zone of the sea the stops are those
+       sections, and they begin exactly where the water does: under the header. */
+    var stops = gauge.stops, j, k, end, lead = depthMap && doc.querySelector('[data-zone][data-stop]') ? 0 : Math.round(state.vh * 0.3);
+    for (i = 0; i < n; i++) {
+      s = stops[i];
+      s.go = topOf(s, i ? stops[i - 1].go : 0);
+      s.top = i === 0 ? 0 : Math.max(s.go - lead, stops[i - 1].top);
+    }
+    /* stops that stand side by side (cards in one row, or a row that steps down a
+       little) begin at almost the same height: they share the stretch down to the
+       next stop evenly */
+    for (i = 1; i < n; i = j) {
+      for (j = i + 1; j < n && stops[j].top - stops[j - 1].top < 100; j++) { /* the run i .. j - 1 */ }
+      if (j - i < 2) continue;
+      end = j < n ? stops[j].top : Math.max(max, stops[i].top + 1);
+      end = Math.min(end, Math.max(stops[j - 1].go, stops[i].top + (j - i) * 24));   // ... and no further than where the row reaches the header
+      for (k = i + 1; k < j; k++) stops[k].top = Math.round(stops[i].top + (end - stops[i].top) * (k - i) / (j - i));
+    }
+    for (i = 1; i < n; i++) stops[i].top = Math.max(stops[i].top, stops[i - 1].top + 1);
+    for (i = n - 1; i > 0; i--) stops[i].top = Math.max(i, Math.min(stops[i].top, max - (n - 1 - i) * 24));
+    for (i = 0; i < gauge.jumps.length; i++) {
+      s = gauge.jumps[i];
+      for (k = 0, j = 0; k < n; k++) { if (stops[k].el.contains(s.el)) j = k; }      // hidden (filtered out): the stop it stands in
+      s.go = s.top = topOf(s, stops[j].go);
+    }
+    hud.pos = -1;
+    state.zone = -1;
+    state.metres = -1;
   }
 
   /* A filter (specialties) hides cards, so the page gets shorter. Depth is scroll
      progress, and nothing outside the card grid may change its depth because of a
-     filter: the water, the gauge and the tones would jump under the visitor's
+     filter: the water and the tones would jump under the visitor's
      finger. So while a filter is on, depth is piecewise linear: the page above
      the grid and the page below it keep the depths they have on the unfiltered
      page, and the grid in between runs through its share of the dive more quickly.
@@ -543,42 +643,62 @@
     return [[0, 0], [a, a / full], [b, (b + w.freed) / full], [max, 1]];
   }
 
-  function goToZone(i) {
-    var t = hud.targets[i];
-    if (!t) return;
-    var top = clamp(t.top, 0, state.maxScroll);
+  function goToStop(i) {
+    var s = gauge.rows[i];
+    if (!s) return;
+    var next = gauge.stops[i + 1];                           // short stops: stay above the place where the next one begins
+    var top = clamp(Math.max(next ? Math.min(s.go, next.top - 3) : s.go, s.top), 0, state.maxScroll);
     try { win.scrollTo({ top: top, behavior: state.reduced ? 'instant' : 'smooth' }); }
     catch (err) { win.scrollTo(0, top); }
   }
 
   function hudUpdate(p, y) {
     if (!hud.nav) return;
-    var metres = Math.round(p * MAX_DEPTH), i, zone = 0;
-    if (metres !== state.metres) {
-      state.metres = metres;
-      for (i = 0; i < hud.nums.length; i++) hud.nums[i].textContent = metres;
+    var stops = gauge.stops, n = stops.length, i, cur = 0, a, b, fig, shown;
+    for (i = n - 1; i > 0; i--) { if (y >= stops[i].top - 2) { cur = i; break; } }
+
+    /* the marker on the track: one row per stop, and on from the last stop to the foot of the page */
+    var from = stops[cur].top, to = cur < n - 1 ? stops[cur + 1].top : Math.max(state.maxScroll, from + 1);
+    var pos = cur + clamp((y - from) / (to - from), 0, 1) * (cur === n - 1 && gauge.jumps.length ? 0.5 : 1);   // not onto the tick of a shortcut row
+    if (Math.abs(pos - hud.pos) > 0.004 || (pos !== hud.pos && (pos === 0 || pos === n))) {
+      hud.pos = pos;
+      hud.track.style.setProperty('--hud-pos', pos.toFixed(3));
     }
-    /* the zone is picked from the rounded figure on show, so "20 m" never reads "The caves" */
-    for (i = ZONES.length - 1; i > 0; i--) { if (metres >= ZONES[i].from) { zone = i; break; } }
-    /* on pages with zone sections, a section that has reached the header counts as entered */
-    if (hud.hasSections) {
-      for (i = ZONES.length - 1; i > zone; i--) {
-        if (hud.targets[i].section && y >= hud.targets[i].top - 2) { zone = i; break; }
+
+    shown = cur;
+    if (gauge.mode === 'depth') {
+      /* the figure: from the last stop with a value (a) towards the next stop (b) if that
+         has a value too; a stop without one holds the reading where it is, and past the
+         last value it stays there */
+      for (a = cur; a > 0 && stops[a].value === null; a--) { /* back to a stop with a figure */ }
+      fig = stops[a].value === null ? 0 : stops[a].value;
+      b = a + 1;
+      if (!gauge.held && b < n && stops[b].value !== null && stops[b].top > stops[a].top) {
+        fig += (stops[b].value - fig) * clamp((y - stops[a].top) / (stops[b].top - stops[a].top), 0, 1);
+        /* the name follows the rounded figure on show, so "20 m" never reads "The caves" */
+        if (b === cur + 1 && Math.round(fig) === stops[b].value && stops[b].value !== stops[a].value) shown = b;
       }
+      fig = Math.round(fig);
+    } else {
+      fig = cur + 1;
     }
-    if (zone !== state.zone) {
+    if (fig !== state.metres) {
+      state.metres = fig;
+      for (i = 0; i < hud.nums.length; i++) hud.nums[i].textContent = fig;
+    }
+    if (shown !== state.zone) {
       var entered = state.zone > -1;                         // not the first reading after the page has loaded
-      state.zone = zone;
-      for (i = 0; i < hud.names.length; i++) hud.names[i].textContent = ZONES[zone].name;
-      /* the phone pill shows the depth only: the name of a zone slides out beside it
-         for a moment as the dive enters it (css/styles.css 18.4; a class flip, not per frame) */
+      state.zone = shown;
+      for (i = 0; i < hud.names.length; i++) hud.names[i].textContent = stops[shown].name;
+      /* the phone pill shows the figure only: the name of a stop slides out beside it
+         for a moment as the page enters it (css/styles.css 18.4; a class flip, not per frame) */
       if (entered && !bar.typing) {                          // not while a form field is being filled in
         hud.nav.classList.add('is-zone-new');
         win.clearTimeout(hud.flag);
         hud.flag = win.setTimeout(function () { hud.nav.classList.remove('is-zone-new'); }, 2000);
       }
       for (i = 0; i < hud.btns.length; i++) {
-        if (i === zone) hud.btns[i].setAttribute('aria-current', 'location');
+        if (i === shown) hud.btns[i].setAttribute('aria-current', 'location');
         else hud.btns[i].removeAttribute('aria-current');
       }
     }
@@ -1443,6 +1563,29 @@
   var headerEl = doc.querySelector('[data-header]');
 
   /* ---- mobile menu: one nav, a full-screen overlay below the desktop breakpoint ---- */
+  /* The Courses group in the bar (wide screens): the arrow button opens and closes the list
+     under it. Escape closes it and gives the focus back to the button; so does leaving the group. */
+  function initSubnav() {
+    all('.site-nav__more').forEach(function (btn) {
+      var li = btn.parentNode;
+      function set(open) {
+        li.classList.toggle('is-open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      btn.addEventListener('click', function () { set(!li.classList.contains('is-open')); });
+      li.addEventListener('keydown', function (e) {
+        if ((e.key === 'Escape' || e.key === 'Esc') && li.classList.contains('is-open')) { e.stopPropagation(); set(false); btn.focus(); }
+      });
+      li.addEventListener('focusout', function (e) { if (!li.contains(e.relatedTarget)) set(false); });
+      doc.addEventListener('pointerdown', function (e) { if (!li.contains(e.target)) set(false); }, { passive: true });
+      /* a list that the mouse opened: Escape puts it away until the mouse has left the group */
+      doc.addEventListener('keydown', function (e) {
+        if ((e.key === 'Escape' || e.key === 'Esc') && !li.classList.contains('is-open') && li.matches && li.matches(':hover')) li.classList.add('is-dismissed');
+      });
+      li.addEventListener('mouseleave', function () { li.classList.remove('is-dismissed'); });
+    });
+  }
+
   function initMenu() {
     var toggle = doc.querySelector('[data-menu-toggle]');
     if (!toggle) return;
@@ -1526,13 +1669,19 @@
       if (fig) fig.classList.toggle('is-missing', missing);
     }
     doc.addEventListener('error', function (e) {
-      if (e.target && e.target.tagName === 'IMG') mark(e.target, true);
+      var img = e.target;
+      if (!img || img.tagName !== 'IMG') return;
+      /* a WebP copy listed in srcset is missing: show the JPEG in src instead (once) */
+      if (img.hasAttribute('srcset')) { img.removeAttribute('srcset'); img.removeAttribute('sizes'); return; }
+      mark(img, true);
     }, true);
     doc.addEventListener('load', function (e) {
       if (e.target && e.target.tagName === 'IMG') mark(e.target, false);
     }, true);
     all('.photo img').forEach(function (img) {            // failed before this script ran
-      if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) mark(img, true);
+      if (!(img.complete && img.naturalWidth === 0 && img.getAttribute('src'))) return;
+      if (img.hasAttribute('srcset')) { img.removeAttribute('srcset'); img.removeAttribute('sizes'); }   // try the JPEG; its own error is caught above
+      else mark(img, true);
     });
   }
 
@@ -1630,6 +1779,7 @@
           return name ? 'Please enter your ' + name + '.' : 'Please fill in this field.';
         }
         if (value && c.type === 'email' && !EMAIL.test(value)) return 'Please enter a valid email address, for example name@example.com.';
+        if (c.type === 'number' && c.validity && !c.validity.valid && c.min && c.max) return 'Please enter a whole number from ' + c.min + ' to ' + c.max + '.';   // also "1e" or "-", which the browser hands over as an empty value
         if (value && c.validity && !c.validity.valid && !c.validity.typeMismatch) return c.validationMessage || 'Please check this field.';
         return '';
       }
@@ -1783,6 +1933,7 @@
     collectDepthTargets();
 
     initMenu();
+    initSubnav();
     initPhotos();
     initYear();
     initFilters();

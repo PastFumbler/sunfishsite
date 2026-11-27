@@ -57,6 +57,7 @@ Other fallbacks that are built in:
 | `about.html` | History timeline, what we offer, Course Director, Dive Packages |
 | `contact.html` | Enquiry form (demo), phone, WhatsApp, email, opening hours, map |
 | `README.md` | This file |
+| `sitemap.xml` | The nine pages for search engines, at the addresses given in each page's `og:url` (`https://sunfish-divers.com/...`). Change the domain in it if the live address differs |
 | `.nojekyll` | An empty file for GitHub Pages. It tells GitHub to publish the files exactly as they are. Leave it in place (section 10) |
 | `.gitignore` | A short list of clutter that Windows, macOS and editors create (`Thumbs.db`, `.DS_Store` and the like), so that Git leaves it out of the repository |
 | `css/` | Stylesheet folder |
@@ -91,6 +92,8 @@ Other fallbacks that are built in:
 | `assets/svg/creatures/amberjack.svg` | Greater amberjack (Blue water) |
 | `assets/svg/creatures/sunfish.svg` | Ocean sunfish, Mola mola, the shop's namesake (the large one in Blue water; smaller ones at the Surface, in The caves and Blue water, and as a dark silhouette at the wreck) |
 | `assets/svg/creatures/diver.svg` | Scuba diver with a yellow cylinder and fins, trailing bubbles (every zone; a dark silhouette at the wreck) |
+
+In the header, Courses, Specialties and Instructor Courses form one group: on wide screens (1248 px and up) the last two drop down under Courses, by mouse or with the small arrow button (`initSubnav()` in `js/ocean.js`, styles in section 09); in the phone menu and without JavaScript they are three ordinary links. On the Specialties and Instructor Courses pages the group's `<li>` also carries the class `has-current`. The home page's `<head>` holds a block of structured data for search engines (`application/ld+json`, a LocalBusiness with the name, address, phone, email and map position from this site): keep it in step with the footer if any of those change.
 
 The header and footer markup is duplicated in every page (between the `HEADER` and `FOOTER` comments). A change to either has to be made nine times; only `aria-current="page"` differs between pages. The logo and the PADI badge are part of that markup (section 6 (e)). The phone action bar, the block between the two `MOBILE ACTION BAR` comments just above the script tag at the foot of each page, is duplicated in the same way and is identical on all nine (section 9). So is the `<head>` (lines 3 to 48): only the title, the description and the three `og:` lines that repeat them and give the page address differ from page to page.
 
@@ -147,7 +150,7 @@ Defined once, as `ZONES` and `MAX_DEPTH` near the top of `js/ocean.js`:
 | The wreck | `wreck` | 30 to 42 m |
 
 - On the home page each zone is a `<section class="zone" data-zone="KEY" id="zone-KEY">`. Their minimum heights are set so that each section reaches the header at about its own share of the page: see "depth calibration (home)" in section 11 of the stylesheet (`--tail-rest` and the `--k-*` values). The script then makes the depth exact at each section (see "Depth" above), so these values only decide how much open water each zone gets; if the lower part of the home page (wreck teaser, wreck scene, seabed info, footer) changes height a lot, measuring `--tail-rest` again keeps the zones evenly paced.
-- Inner pages have no zone sections. The same 0 to 42 m scale is simply mapped onto their own length.
+- Inner pages have no zone sections. For the water, the light and the sea life the same 0 to 42 m scale is simply mapped onto their own length. (What the gauge shows on each page is a separate matter: see "Depth gauge" below.)
 
 ### Light and dark panels
 
@@ -155,9 +158,52 @@ All body text sits in a `.panel` (frosted glass). `applyTones()` sets `data-tone
 
 ### Depth gauge
 
-`buildHud()` adds `<nav class="depth-hud" aria-label="Depth gauge">` to the page; `hudUpdate()` keeps the reading and the zone name current; `hudMeasure()` and `goToZone()` handle the zone buttons. On the home page a zone button scrolls to its section; on inner pages it scrolls to where that depth begins. Styles are in section 18.4, in three layouts:
+The gauge on the right edge is one component, and each page gives it its own list of stops. Nothing about a page is written in the script: the stops are attributes in the page's HTML, on the elements where each stop begins, so a stop always lines up with its section or card.
 
-- 1440 px and wider: a full panel with depth, track and zone names.
+On `<body>`:
+
+| Attribute | Meaning |
+|---|---|
+| `data-gauge="depth"` | A depth scale. The big figure is a depth and never leaves the scale: it stops at the last stop that has a value |
+| `data-gauge="steps"` | No scale (a career ladder, the sections of a page). The big figure is the step, "2/5" |
+| `data-gauge="off"` | No gauge on this page |
+| `data-gauge-reading="stops"` | For a depth gauge whose values are limits, not places: the big figure is that of the stop the page is at (18 m, then 30 m). Without it the figure runs evenly from one stop to the next, as on the home page |
+| `data-gauge-unit="m"` | The unit of the values |
+| `data-gauge-label="..."` | The name of the gauge for screen readers |
+
+On each element where a stop begins (the order in the page is the order of the stops, and the first stop stands for the top of the page):
+
+| Attribute | Meaning |
+|---|---|
+| `data-stop="Open Water"` | The name in the list. Keep it short: about 14 letters fit on a line |
+| `data-stop-title="Open Water Diver"` | The full name, read by screen readers. Optional |
+| `data-stop-value="18"` | The figure of this stop on the scale (depth gauges only) |
+| `data-stop-tag="30 m cert"` | A short note shown under the name instead of a figure |
+| `data-stop-short="40 m"` | What the narrow gauge shows for this stop (otherwise its value, or its number) |
+| `data-stop-note` | A stop that has no figure of its own, shown as a badge; the reading stays where it was (Rescue Diver and Divemaster on the courses page) |
+| `data-stop-jump` | Not a stop on the way down but a shortcut, listed last (Deep Diver on the specialties page) |
+
+What each page shows, and where the figures come from:
+
+| Page | Gauge | Stops |
+|---|---|---|
+| Home | depth | Surface 0 m, Shallow reef 5 m, The caves 12 m, Blue water 20 m, The wreck 30 m: the five zone sections. The reading stops at 30 m |
+| Try Diving | depth | Surface 0 m, Briefing, Equipment, Shallow skills, The dive 10 m: the four steps on the page. 10 m is the maximum depth the page gives |
+| Courses | depth | PADI depth limits: Surface 0 m, Scuba Diver 12 m, Open Water 18 m, Advanced 30 m, Rescue Diver and Divemaster as badges (no new limit), Deep Diver 40 m. The figures were supplied by the owner; they are not printed on the page itself |
+| Dive Trips | steps | Dive Trips, Local dives (9 shore sites), Wrecks, Liberty, Nemesis III, Zenobia (30 m cert each). The nine local sites have no depths yet (section 7); when they do, give each card a `data-stop` and a `data-stop-value` and set `data-gauge="depth"` |
+| Specialties | steps | Specialties, Why specialise, All fourteen, On the reef, On the wrecks (30 m cert), and Deep Diver 40 m as a shortcut |
+| Instructor Courses | steps | A career ladder: Divemaster, Assistant Instructor, EFR Instructor, OW Scuba Instructor, MSD Trainer, Course Director |
+| Dive Centre, About, Contact | steps | The sections of the page |
+
+To change a stop, edit its attributes; to add one, put `data-stop` on the element; to remove one, take the attributes off. No script or stylesheet change is needed. Only use figures that are on the page or that the owner has given.
+
+How it works: `buildHud()` reads the stops (`readGauge()`) and adds `<nav class="depth-hud">` to the page; `hudMeasure()` finds where each stop begins; `hudUpdate()` keeps the reading, the name and the marker on the track current; `goToStop()` handles a click on a stop. A stop counts as reached when its element is a third of the way down the screen (on the home page: when its section reaches the header, which is also where the water takes that depth). Between two stops that both have a value the reading runs evenly from one to the other, unless the page asks for `data-gauge-reading="stops"` (Courses and Try Diving do). Stops that stand side by side, such as cards in one row, share the stretch down to the next stop.
+
+The gauge and the water are separate things. The colour of the water, the light and the sea life still follow the 0 to 42 m descent described above on every page, whatever the gauge of that page shows.
+
+Styles are in section 18.4, in three layouts:
+
+- 1440 px and wider: a full panel with the reading, the track and the names of the stops.
 - 768 to 1439 px: a narrow panel; zone names slide out on hover or keyboard focus, stay while the pointer is on them, and can be put away with Escape.
 - Under 768 px wide, or a very short window: a small pill on the right edge showing the depth. Tapping it opens the zone list. The name of a zone drops out under the pill for two seconds when the dive enters it (`.is-zone-new`). It is written downwards and is exactly as wide as the pill, so the pill stays short and neither of them lies on text. The name is not shown while a form field is being filled in.
 - On touch screens the zone names of the narrow panel cannot be hovered: there the name shows while the tapped zone button has the focus.
@@ -199,7 +245,7 @@ The rules are in sections 17 and 18.7 of the stylesheet; the script reads the se
 
 | Section | Contents |
 |---|---|
-| 01 Tokens | Colours, fonts, type scale, spacing, layers, tone variables |
+| 01 Tokens | Colours, fonts, type scale, spacing, layers, tone variables. Vertical spacing comes from five variables, widest to tightest: `--section-gap` (above and below every section), `--wave-h` (a wave divider), `--gap-group` (groups inside a section), `--gap-head` (under a section heading), `--gap-cards` (cards or steps that belong together). Change a value there and every page follows |
 | 02 Base, 03 Typography, 04 Layout | Resets, focus style, skip link, headings, page grid |
 | 05 Small parts, 06 Buttons | Icons, depth marks, tags, wave dividers, pill buttons |
 | 07 Panels and tone | Frosted-glass panels and the solid fallback |
@@ -213,6 +259,7 @@ The rules are in sections 17 and 18.7 of the stylesheet; the script reads the se
 | 18 Ocean engine | Everything `js/ocean.js` creates: 18.1 `sf-*` classes, 18.2 water and light, 18.3 sea life, 18.4 depth gauge, 18.5 bubbles and torch, 18.6 menu scroll lock, 18.7 pausing and reduced motion |
 | 19 Mobile action bar | The Call, WhatsApp and Book a dive bar on phones. Self-contained: see section 9 |
 | 20 Dive map | The two maps of `dive-trips.html`, their tacks and the list under them: see section 6 (f) |
+| 21 Wide screens | From 1920 px wide the whole page is scaled up a step (root font size 17 px, then 19 px from 2400 px) and the content column is wider (`--col`) |
 
 Rules for phones sit beside the component they change, in media queries: `(max-width: 47.99em)` is "under 768 px", `(max-width: 43.74em)` is "under 700 px" (the width below which the script also switches to its lighter phone behaviour), `(max-width: 22.49em)` is "narrower than 360 px", and `(max-height: 30em) and (orientation: landscape)` is a phone held sideways. Every phone layout is stylesheet only: the HTML is the same at every size.
 
@@ -224,7 +271,7 @@ Rules for phones sit beside the component they change, in media queries: `(max-w
 | 2 | Helpers and shared state | `ZONES`, `MAX_DEPTH`, `state` |
 | 3 | Depth system | `measure()`, `requestFrame()`, `frame()`; on phones `LIGHT`, `lightSync()`, `waterSync()`, `calm()` |
 | 4 | Water and light | `buildOcean()`, `oceanUpdate()` |
-| 5 | Depth gauge | `buildHud()`, `hudMeasure()`, `hudUpdate()`, `goToZone()`, `filterMap()` |
+| 5 | Depth gauge | `readGauge()`, `buildHud()`, `hudMeasure()`, `hudUpdate()`, `goToStop()`; for the water `zoneMeasure()`, `filterMap()` |
 | 6 | Tone | `applyTones()` |
 | 7 | Sea life | `CAST`, `buildLife()`, `watchScenes()`; on phones `clearingApply()` and `swimWidth()` (the sunfish's clearing, and its size on a short screen) and `tourClass()`, `tourMeasure()`, `tourUpdate()` (the wreck tour) |
 | 8 | Bubbles | `buildBubbles()`, `stream()`, `burst()`, `bubblesSync()` |
@@ -257,7 +304,9 @@ Comments in the pages and in `js/ocean.js` say the inline copies are filled by a
 
 The shipped inline copy is on one line with comments removed. That is not required: a multi-line paste with comments works the same.
 
-Keep to these rules in scene files: the bottom strip is filled with exactly `#2b4a5e` so that it merges with the top of the footer; every `id` starts with the file name (`wreck-...`, `seabed-courses-...`); the scene is cropped at the sides on narrow screens (`preserveAspectRatio="xMidYMax slice"`), so keep what matters in the middle.
+Keep to these rules in scene files: the bottom strip is filled with exactly `#2b4a5e` so that it merges with the top of the footer; every `id` starts with the file name (`wreck-...`, `seabed-courses-...`); the scene is cropped at the sides on narrow screens, so keep what matters in the middle.
+
+How a scene is sized (section 15 of `css/styles.css`): the box is as tall as the drawing is at the full width of the screen (half the width for the wreck, 22.5% of it for a vignette), and the drawing takes its width from that height and stands centred on the footer. So the whole height of the drawing always shows. Below a floor (380 px for the wreck, 200 px for a vignette) the drawing keeps that height and loses its sides instead. On a very wide, low screen the box stops growing at most of the screen's height (92% for the wreck, half for a vignette); there the drawing stands in the middle, fades out at both sides, and the sand carries on to the edges of the screen (`--ground`, which repeats the colours and heights of the drawing's sand layers at its left and right edge: change it if you redraw the sand there). If you change the shape of a drawing (its `viewBox`), change `--scene-ratio` and the height to match.
 
 On phones a vignette is not simply cut from the middle. Each page tells the stylesheet where its subject stands and how much of the drawing a phone must show: the lines `[data-page="courses"] .seabed { --focus: 782; --span: 570; }` in section 15 of `css/styles.css`. Both numbers are in the units of the drawing, which is 1600 wide: `--focus` is the middle of the subject measured from the left edge, `--span` the width that has to fit on the screen. If you move or redraw a subject, change its two numbers and look at the page at 360 px wide. The home wreck needs no numbers: on phones it glides past from bow to stern (section 9).
 
@@ -425,13 +474,14 @@ To move a tack, or to add the one for Shallow Reef, the simplest way is to pass 
 
 ### Replacing or adding a photo
 
-- Same shape, same subject: save the new file over the old one under the same name. Nothing else changes.
+- Same shape, same subject: save the new file over the old one under the same name, and replace its WebP copies as well (see "WebP copies" below). Nothing else changes.
 - A different picture: give the file a name that says what it shows, then change `src` and `data-file` (the same path twice), `alt`, the caption (`<figcaption>`), and `width` and `height` (the real pixel size of the file) in the HTML.
 - Frames crop from the centre. To keep another part of the picture in view, add `--photo-pos` to the figure, for example `style="--photo-pos: 16% 50%"` (left to right, then top to bottom). The frames have different shapes on phones and on wide screens, so look at both.
 - Two frames are wider on phones than elsewhere: the photos beside the home page's four teasers (4:3 on phones, upright from 768 px) and the first photo of the gallery on `try-diving.html` (3:2 across the screen on phones, with the other two side by side below it; upright from 576 px). A tall picture loses its top and bottom there, so check the subject.
 - `photo--pano` is the frame for a wide panorama (2:1 on phones, 3:1 from 768 px). `photo--cap-low` moves the caption of a home-page teaser photo to the foot of the picture on phones, for photos whose subject is at the top.
 - If a file is missing, the page shows a tinted box labelled with the file name instead of a broken image (`.photo` in section 08 of the stylesheet, `initPhotos()` in the script).
 - Loading: the photo in the opening panel of each page carries `loading="eager" fetchpriority="high"`, because it is the first picture a visitor sees; so does the header logo (`fetchpriority="high"`). Every other image carries `loading="lazy" decoding="async"`. Keep that pattern when you add a photo: only the first one on a page should be eager.
+- WebP copies: every photo on the pages also exists as `NAME.webp` (same size, usually a fifth to a third smaller; `site-the-canyon` has none at full size because it did not get smaller) and, if it is 640 px wide or more, as `NAME-480.webp` (480 px wide, for small screens). The `<img>` tag lists them in `srcset` and keeps the JPEG in `src`: it is used by browsers that cannot read WebP, and the script falls back to it if a WebP file is missing. An out-of-date WebP is not noticed, though: browsers show the WebP copies, so if only the JPEG is replaced the old picture stays on the page. When you replace a photo, replace its WebP copies as well (any image tool or online converter can save WebP; quality about 78), and put the real width of the new file after its name in `srcset` (`800w`). If you only have a JPEG, delete the `srcset` and `sizes` attributes from that tag and the JPEG is used. The logo, the PADI badge and the share image have no WebP copy.
 - Sizes that work well: 800 x 1000 for the tall frames, 1200 x 800 for the dive-site cards, 900 x 600 or 1000 x 750 for the other cards, JPEG at about 75% quality, under 180 KB each.
 
 ## 7. To do before going live
@@ -441,7 +491,7 @@ To move a tack, or to add the one for Shallow Reef, the simplest way is to pass 
 | Item | Where | What is needed |
 |---|---|---|
 | Enquiry form | `contact.html` line 139 (`FORM HANDLER` comment, form on line 140) and `js/ocean.js` line 1657 (`FORM HANDLER` comment in `initForms()`) | The form validates and then shows a success box, but sends nothing. Give the form a real handler (`action` and `method`, or a `fetch` call at the marked place in the script), show the success box only when sending worked, and add server-side validation and spam protection. The "Send enquiry" button (line 184) carries a `disabled` attribute that the script removes, so that the demo form cannot submit itself when the script is missing; take the attribute out once the form has a real `action`. Then reword the two demo notices: the note under the button (`contact.html` line 185) and the success message (lines 189 to 190) |
-| WhatsApp number | 20 links to `https://wa.me/35799879396`, each with a TODO comment on the line above (listed per file below): the footer and the phone action bar of every page, the "Find us in Ayia Napa" panel on the home page and the "talk to us" list on the contact page | Confirm that +357 99 879 396 is correct. If it changes, change the link in all 20 places and the visible number in the 11 places that print it (the action bar shows the word "WhatsApp", not the number) |
+| WhatsApp number | 21 links to `https://wa.me/35799879396`, each with a TODO comment on the line above (listed per file below): the footer and the phone action bar of every page, the "Find us in Ayia Napa" panel on the home page and the "talk to us" list on the contact page | Confirm that +357 99 879 396 is correct. If it changes, change the link in all 21 places (the 21st is "WhatsApp us" in the booking box of `try-diving.html`, which shows no number) and the visible number in the 11 places that print it (the action bar shows the word "WhatsApp", not the number) |
 | Map marker | `contact.html` line 295 (iframe on line 299) | Confirm the marker position, currently 34.985407 N, 34.000226 E, the OpenStreetMap entry for Sunfish Divers. The "Open in Google Maps" link on line 301 searches by name and address instead |
 | Search engines | Line 10 of every page (`<meta name="robots" content="noindex, nofollow">`, with its TODO comment on line 9) | The tag keeps the temporary test site out of search results. It must come out when the site goes live, or the real site will not be found either: delete lines 9 and 10 from all nine pages (section 10, "At launch") |
 | Page URLs for sharing | Line 18 of every page (`og:url`) | Currently `https://sunfish-divers.com/` for the home page and `https://sunfish-divers.com/PAGE.html` for the others. Change them if the live addresses differ. These are the only addresses in the site that name a domain; on the test site they simply point at the future address |
@@ -454,7 +504,7 @@ To move a tack, or to add the one for Shallow Reef, the simplest way is to pass 
 
 ### Every TODO comment, by file
 
-There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean.js` and the SVG files contain none. Line numbers are those of the files as delivered; they move as soon as a line is added or removed above them, so search a page for `TODO` to find them again.
+There are 67 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean.js` and the SVG files contain none. Line numbers are those of the files as delivered; they move as soon as a line is added or removed above them, so search a page for `TODO` to find them again.
 
 **`index.html`**
 
@@ -462,9 +512,10 @@ There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean
 |---|---|
 | 9 | Take out the `noindex` tag on the next line when the site goes live (section 10) |
 | 17 | Confirm the final page URL; `og:url` and `og:image` must be full addresses on the final domain |
-| 353 | Confirm the WhatsApp number in the "Find us in Ayia Napa" panel |
-| 418 | Confirm the WhatsApp number in the footer |
-| 436 | Confirm the WhatsApp number in the phone action bar |
+| 23 | Structured data: confirm the final domain and the map position (the same point as the map on `contact.html`) |
+| 395 | Confirm the WhatsApp number in the "Find us in Ayia Napa" panel |
+| 460 | Confirm the WhatsApp number in the footer |
+| 478 | Confirm the WhatsApp number in the phone action bar |
 
 **`dive-trips.html`**
 
@@ -472,18 +523,18 @@ There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean
 |---|---|
 | 9 | Take out the `noindex` tag on the next line when the site goes live (section 10) |
 | 17 | Confirm the final page URL and the share image address |
-| 150 | Dive map: confirm the position of every tack and place Shallow Reef, which has no tack yet (section 6 (f)) |
-| 204 | Green Bay: add depth, level and a short description |
-| 214 | Blue Haze: add depth, level and a short description |
-| 224 | The Caves: add depth, level and a short description |
-| 234 | The Canyon: add depth, level and a short description |
-| 244 | Chapel Bay: add depth, level and a short description |
-| 254 | Konnos Point: add depth, level and a short description |
-| 264 | Paramount: add depth, level and a short description |
-| 274 | Nissia: add depth, level and a short description |
-| 284 | Shallow Reef: add depth, level and a short description |
-| 483 | Confirm the WhatsApp number in the footer |
-| 501 | Confirm the WhatsApp number in the phone action bar |
+| 155 | Dive map: confirm the position of every tack and place Shallow Reef, which has no tack yet (section 6 (f)) |
+| 209 | Green Bay: add depth, level and a short description |
+| 219 | Blue Haze: add depth, level and a short description |
+| 229 | The Caves: add depth, level and a short description |
+| 239 | The Canyon: add depth, level and a short description |
+| 249 | Chapel Bay: add depth, level and a short description |
+| 259 | Konnos Point: add depth, level and a short description |
+| 269 | Paramount: add depth, level and a short description |
+| 279 | Nissia: add depth, level and a short description |
+| 289 | Shallow Reef: add depth, level and a short description |
+| 488 | Confirm the WhatsApp number in the footer |
+| 506 | Confirm the WhatsApp number in the phone action bar |
 
 **`try-diving.html`**
 
@@ -491,10 +542,11 @@ There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean
 |---|---|
 | 9 | Take out the `noindex` tag on the next line when the site goes live (section 10) |
 | 17 | Confirm the final page URL and the share image address |
-| 247 | Add Bubblemaker details (how it runs, depth, duration) and any minimum age or medical requirements for Discover Scuba Diving |
-| 252 | Supply a photo of a Bubblemaker session (`assets/img/try-diving-bubblemaker.jpg`); a photo from the live site stands in for now |
-| 354 | Confirm the WhatsApp number in the footer |
-| 372 | Confirm the WhatsApp number in the phone action bar |
+| 252 | Add Bubblemaker details (how it runs, depth, duration) and any minimum age or medical requirements for Discover Scuba Diving |
+| 257 | Supply a photo of a Bubblemaker session (`assets/img/try-diving-bubblemaker.jpg`); a photo from the live site stands in for now |
+| 298 | Confirm the WhatsApp number in the booking box ("WhatsApp us") |
+| 363 | Confirm the WhatsApp number in the footer |
+| 381 | Confirm the WhatsApp number in the phone action bar |
 
 **`courses.html`**
 
@@ -502,14 +554,14 @@ There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean
 |---|---|
 | 9 | Take out the `noindex` tag on the next line when the site goes live (section 10) |
 | 17 | Confirm the final page URL and the share image address |
-| 160 | PADI Scuba Diver / Open Water Diver: details from the live site |
-| 173 | PADI Adventure Diver / Advanced Open Water Diver: details from the live site |
-| 186 | Emergency First Response / PADI Rescue Diver: details from the live site |
-| 199 | PADI Master Scuba Diver / Divemaster: details from the live site |
-| 212 | PADI Assistant Instructor / Instructor Development Course: details from the live site |
-| 267 | Supply course details and schedules from the live site |
-| 336 | Confirm the WhatsApp number in the footer |
-| 354 | Confirm the WhatsApp number in the phone action bar |
+| 165 | PADI Scuba Diver / Open Water Diver: details from the live site |
+| 178 | PADI Adventure Diver / Advanced Open Water Diver: details from the live site |
+| 191 | Emergency First Response / PADI Rescue Diver: details from the live site |
+| 204 | PADI Master Scuba Diver / Divemaster: details from the live site |
+| 217 | PADI Assistant Instructor / Instructor Development Course: details from the live site |
+| 272 | Supply course details and schedules from the live site |
+| 341 | Confirm the WhatsApp number in the footer |
+| 359 | Confirm the WhatsApp number in the phone action bar |
 
 **`specialties.html`**
 
@@ -517,10 +569,10 @@ There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean
 |---|---|
 | 9 | Take out the `noindex` tag on the next line when the site goes live (section 10) |
 | 17 | Confirm the final page URL and the share image address |
-| 171 | Supply the details of each of the 14 specialties: what it covers, prerequisites, duration, prices and packages. The one-line descriptions and the five filter groups are neutral placeholders written for this site and need checking |
-| 289 | Confirm which specialties to suggest for the local shore dives |
-| 412 | Confirm the WhatsApp number in the footer |
-| 430 | Confirm the WhatsApp number in the phone action bar |
+| 176 | Supply the details of each of the 14 specialties: what it covers, prerequisites, duration, prices and packages. The one-line descriptions and the five filter groups are neutral placeholders written for this site and need checking |
+| 294 | Confirm which specialties to suggest for the local shore dives |
+| 417 | Confirm the WhatsApp number in the footer |
+| 435 | Confirm the WhatsApp number in the phone action bar |
 
 **`instructor-courses.html`**
 
@@ -528,11 +580,11 @@ There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean
 |---|---|
 | 9 | Take out the `noindex` tag on the next line when the site goes live (section 10) |
 | 17 | Confirm the final page URL and the share image address |
-| 170 | PADI Assistant Instructor Course: course content, duration and prerequisites from the live site |
-| 206 | Content, duration and prerequisites of each of the four IDC parts, from the live site |
-| 234 | Add the dates of the next Instructor Development Courses |
-| 360 | Confirm the WhatsApp number in the footer |
-| 378 | Confirm the WhatsApp number in the phone action bar |
+| 175 | PADI Assistant Instructor Course: course content, duration and prerequisites from the live site |
+| 211 | Content, duration and prerequisites of each of the four IDC parts, from the live site |
+| 239 | Add the dates of the next Instructor Development Courses |
+| 365 | Confirm the WhatsApp number in the footer |
+| 383 | Confirm the WhatsApp number in the phone action bar |
 
 **`dive-centre.html`**
 
@@ -540,10 +592,10 @@ There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean
 |---|---|
 | 9 | Take out the `noindex` tag on the next line when the site goes live (section 10) |
 | 17 | Confirm the final page URL and the share image address |
-| 195 | Add what is available to hire and to buy, and how tax-free sales work (for example which documents to bring) |
-| 230 | Add which equipment is serviced, cylinder inspection details and usual turnaround times |
-| 349 | Confirm the WhatsApp number in the footer |
-| 367 | Confirm the WhatsApp number in the phone action bar |
+| 200 | Add what is available to hire and to buy, and how tax-free sales work (for example which documents to bring) |
+| 235 | Add which equipment is serviced, cylinder inspection details and usual turnaround times |
+| 354 | Confirm the WhatsApp number in the footer |
+| 372 | Confirm the WhatsApp number in the phone action bar |
 
 **`about.html`**
 
@@ -551,9 +603,9 @@ There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean
 |---|---|
 | 9 | Take out the `noindex` tag on the next line when the site goes live (section 10) |
 | 17 | Confirm the final page URL and the share image address |
-| 275 | Supply the dive package details. The section currently says that packages are put together on request and that details will follow |
-| 342 | Confirm the WhatsApp number in the footer |
-| 360 | Confirm the WhatsApp number in the phone action bar |
+| 280 | Supply the dive package details. The section currently says that packages are put together on request and that details will follow |
+| 347 | Confirm the WhatsApp number in the footer |
+| 365 | Confirm the WhatsApp number in the phone action bar |
 
 **`contact.html`**
 
@@ -561,10 +613,10 @@ There are 65 `TODO` comments, all in the HTML pages. `css/styles.css`, `js/ocean
 |---|---|
 | 9 | Take out the `noindex` tag on the next line when the site goes live (section 10) |
 | 17 | Confirm the final page URL and the share image address |
-| 214 | Confirm the WhatsApp number in the "talk to us" list |
-| 295 | Confirm the map marker position (currently 34.985407 N, 34.000226 E) |
-| 392 | Confirm the WhatsApp number in the footer |
-| 410 | Confirm the WhatsApp number in the phone action bar |
+| 224 | Confirm the WhatsApp number in the "talk to us" list |
+| 305 | Confirm the map marker position (currently 34.985407 N, 34.000226 E) |
+| 402 | Confirm the WhatsApp number in the footer |
+| 420 | Confirm the WhatsApp number in the phone action bar |
 
 Markers that do not use the word TODO but also need action: `FORM HANDLER` (`contact.html` line 139, `js/ocean.js` line 1657), the `PADI course artwork` comment (`instructor-courses.html` line 114, see section 6 (b)), and the four `STOCK PHOTO` comments (`specialties.html` line 260, `instructor-courses.html` line 177, `index.html` line 174, `courses.html` line 114, see section 6 (c)).
 

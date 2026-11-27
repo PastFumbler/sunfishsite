@@ -79,9 +79,20 @@
   --safe-l: env(safe-area-inset-left, 0px);
   --gutter: max(clamp(1rem, 4vw, 2.5rem), var(--safe-l), var(--safe-r));
   --col: 70rem;                                   /* 1120px content column */
-  --section-gap: clamp(4.5rem, 11vw, 9rem);       /* open water between sections */
+  /* Vertical spacing scale, widest to tightest. Every gap between blocks of a page
+     comes from one of these five, so related things sit close and separate
+     sections keep clear water between them:
+       --section-gap   above and below every section (two sections are two of these apart)
+       --wave-h        a wave divider between two sections
+       --gap-group     between the groups inside one section (panel, card row, feature cards)
+       --gap-head      under the heading that opens a section
+       --gap-cards     between cards or steps that belong together */
+  --section-gap: clamp(3rem, 6vw, 5rem);
+  --gap-group: clamp(1.5rem, 3.5vw, 2.75rem);
+  --gap-head: clamp(1.25rem, 3vw, 2rem);
+  --gap-cards: clamp(1.25rem, 2.5vw, 2rem);
   --panel-pad: clamp(1.35rem, 1rem + 1.9vw, 2.5rem);
-  --wave-h: clamp(2.75rem, 7vw, 6.5rem);          /* height of a .wave-divider */
+  --wave-h: clamp(2rem, 4.5vw, 4rem);             /* height of a .wave-divider (part of the spacing scale above) */
   --header-h: 4.5rem;
   --header-offset: var(--header-h);               /* 0 when the header is in flow (no JS) */
   --hud-space: 0rem;                              /* room kept free on the right for the depth HUD */
@@ -169,7 +180,7 @@
     --header-h: 4rem;
     --pill-clear: max(0rem, 2.25rem - var(--gutter));
     --step--1: 0.875rem;                          /* small print that uses --step--1 is never under 14 px on a phone (capital-letter labels, eyebrows and chips set their own size) */
-    --section-gap: 3.75rem;                       /* 4.5rem before: a little less open water between sections, the dive stays the same */
+    --section-gap: 3rem;                          /* phones: the tight end of the spacing scale */
   }
 }
 /* a phone held sideways (or any very short window): a slimmer bar, so the page keeps most of the height */
@@ -372,7 +383,7 @@ ol:not([class]) li + li { margin-top: 0.35em; }
 /* heading block that opens a section: chip + display heading (+ intro panel) */
 .section-head {
   max-width: 46rem;
-  margin-bottom: clamp(1.5rem, 4vw, 2.75rem);
+  margin-bottom: var(--gap-head);
 }
 .section-head > .display,
 .section-head > h2 { margin-top: 0.9rem; }
@@ -388,7 +399,7 @@ ol:not([class]) li + li { margin-top: 0.35em; }
 /* vertical rhythm helpers */
 .flow > * + * { margin-block-start: var(--flow, 1rem); }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--stack, 1.5rem); }
-.stack--lg { --stack: clamp(2rem, 6vw, 4.5rem); }
+.stack--lg { --stack: var(--gap-group); }
 .cluster {
   display: flex;
   flex-wrap: wrap;
@@ -1016,10 +1027,72 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
   }
   .site-nav__list a::after { left: 0.62rem; right: 0.62rem; bottom: 0.2rem; }
   .site-nav__extra { display: none; }
+
+  /* The Courses group: Specialties and Instructor Courses drop down under Courses.
+     It opens when the mouse is over the group, and with the small arrow button
+     (keyboard and touch; js/ocean.js initSubnav sets .is-open and aria-expanded). */
+  .site-nav__list > .has-sub { position: relative; display: flex; align-items: center; }
+  .site-nav__list > .has-sub > a { padding-right: 0.2rem; }
+  .site-nav__list > .has-sub > a::after { right: 0.2rem; }
+  .site-nav__list > .has-current > a::after { opacity: 0.55; transform: none; }   /* a page of the group is open */
+  .site-nav__more {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 2.75rem;
+    margin-right: 0.2rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .site-nav__more .icon { width: 0.95rem; height: 0.95rem; stroke-width: 2.4; transition: transform 0.2s ease; }
+  .has-sub.is-open > .site-nav__more .icon { transform: rotate(180deg); }
+  .site-nav__sub {
+    position: absolute;
+    top: 100%;
+    left: -0.2rem;
+    z-index: 3;
+    min-width: 13.5rem;
+    padding: 0.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--r-md);
+    background: rgba(5, 25, 41, 0.96);
+    box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.75);
+    color: #fff;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+  }
+  .site-nav__sub::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 0.9rem; }   /* the mouse can cross from the bar to the list */
+  .has-sub.is-open > .site-nav__sub { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  /* the mouse opens it too (not on touch screens, where "hover" sticks after a tap); Escape puts
+     a list that the mouse opened away until the mouse has left the group (.is-dismissed) */
+  @media (hover: hover) {
+    .has-sub:hover:not(.is-dismissed) > .site-nav__more .icon { transform: rotate(180deg); }
+    .has-sub:hover:not(.is-dismissed) > .site-nav__sub { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  }
+  .site-nav__sub a { padding: 0.7rem 0.85rem; border-radius: 0.7rem; }
+  .site-nav__sub a::after { left: 0.85rem; right: 0.85rem; bottom: 0.25rem; }
+  .site-nav__sub a:hover { background: rgba(255, 255, 255, 0.1); }
+  .site-nav__sub a[aria-current="page"] { color: var(--sand); }
+  .site-nav__sub a:focus-visible { outline-color: var(--sand); }
+  /* without the script there is no arrow button: the list also opens while the keyboard focus is in the group */
+  .no-js .has-sub:focus-within > .site-nav__sub,
+  .no-engine .has-sub:focus-within > .site-nav__sub { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .no-js .site-nav__more,
+  .no-engine .site-nav__more { display: none; }
 }
 
 /* ---- below: toggle + full-screen menu that opens like a wave ---- */
 @media (max-width: 77.99em) {
+  /* the Courses group is three plain links here: its wrapper and its list leave no box of their own */
+  .site-nav__list .has-sub,
+  .site-nav__sub { display: contents; }
+  .site-nav__more { display: none; }
   .site-header__cta { order: 3; }
   .site-nav {
     position: fixed;
@@ -1087,27 +1160,30 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
   }
   .site-nav__list { counter-reset: nav; width: min(100%, 34rem); margin-inline: auto; }
   .site-nav__list li,
+  .site-nav__list .has-sub > a,                  /* its <li> has no box (display: contents), so the link floats up itself */
   .site-nav__extra {
     opacity: 0;
     transform: translateY(1.25rem);
     transition: opacity 0.2s ease, transform 0.2s ease;
   }
   html.menu-open .site-nav__list li,
+  html.menu-open .site-nav__list .has-sub > a,
   html.menu-open .site-nav__extra {
     opacity: 1;
     transform: none;
     transition: opacity 0.5s ease, transform 0.6s var(--ease-out);
     transition-delay: calc(0.34s + var(--i, 0) * 0.045s);
   }
-  .site-nav__list li:nth-child(1) { --i: 0; }
-  .site-nav__list li:nth-child(2) { --i: 1; }
-  .site-nav__list li:nth-child(3) { --i: 2; }
-  .site-nav__list li:nth-child(4) { --i: 3; }
-  .site-nav__list li:nth-child(5) { --i: 4; }
-  .site-nav__list li:nth-child(6) { --i: 5; }
-  .site-nav__list li:nth-child(7) { --i: 6; }
-  .site-nav__list li:nth-child(8) { --i: 7; }
-  .site-nav__list li:nth-child(9) { --i: 8; }
+  /* --i: the place of each of the nine links, in the order they are shown */
+  .site-nav__list > li:nth-child(1) { --i: 0; }
+  .site-nav__list > li:nth-child(2) { --i: 1; }
+  .site-nav__list > li:nth-child(3) { --i: 2; }
+  .site-nav__list > .has-sub > a { --i: 3; }
+  .site-nav__sub > li:nth-child(1) { --i: 4; }
+  .site-nav__sub > li:nth-child(2) { --i: 5; }
+  .site-nav__list > li:nth-child(5) { --i: 6; }
+  .site-nav__list > li:nth-child(6) { --i: 7; }
+  .site-nav__list > li:nth-child(7) { --i: 8; }
   .site-nav__extra { --i: 10; }
 
   .site-nav__list a {
@@ -1231,7 +1307,9 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
   .no-js .site-nav__list,
   .no-engine .site-nav__list { display: flex; flex-wrap: wrap; gap: 0 0.15rem; width: auto; margin: 0 -0.6rem; }
   .no-js .site-nav__list li,
-  .no-engine .site-nav__list li { opacity: 1; transform: none; }
+  .no-engine .site-nav__list li,
+  .no-js .site-nav__list .has-sub > a,
+  .no-engine .site-nav__list .has-sub > a { opacity: 1; transform: none; }
   .no-js .site-nav__list a,
   .no-engine .site-nav__list a {
     display: block;
@@ -1376,8 +1454,9 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
   --k-reef: 0.5994;
   --k-caves: 0.6819;
   --k-blue: 0.8555;
-  --tail: calc(clamp(380px, 50vw, 860px) + var(--tail-rest));
-  --descent: calc(var(--tail) - 100vh + 5.5rem);
+  --tail: calc(clamp(380px, 50vw, 92vh) + var(--tail-rest));   /* the first term is the height of .wreck-scene (section 15) */
+  /* 0.6: the zones get 60% of their full share of open water, so the home page is not mostly empty sea */
+  --descent: calc((var(--tail) - 100vh + 5.5rem) * 0.6);
 }
 @media (max-width: 63.99em) {
   :root { --tail-rest: 153rem; --k-surface: 0.3925; --k-reef: 0.5202; --k-caves: 0.5919; --k-blue: 0.78; }   /* blue: open water under the trust strip for the sunfish */
@@ -1391,7 +1470,7 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
 /* a phone held sideways: the screen is short and the content stands side by side, so the same
    share of the descent would be two to three screens of open water in each zone */
 @media (max-height: 30em) and (orientation: landscape) {
-  :root { --descent: calc((var(--tail) - 100vh + 5.5rem) * 0.72); }
+  :root { --descent: calc((var(--tail) - 100vh + 5.5rem) * 0.45); }
 }
 .zone[data-zone="surface"] { min-height: max(calc(100vh - var(--header-h) + var(--header-offset)), calc(var(--descent) * var(--k-surface) + 5.5rem - var(--wave-h))); }
 .zone[data-zone="reef"] { min-height: calc(var(--descent) * var(--k-reef) - var(--wave-h)); }
@@ -1809,7 +1888,7 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
 }
 
 /* ---- feature cards with tags (wrecks) ---- */
-.feature-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2.5rem, 7vw, 5.5rem); }
+.feature-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-group); }
 .feature-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1862,7 +1941,7 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
 .depth-timeline {
   grid-template-columns: minmax(0, 1fr);
   --marker-w: 4.75rem;
-  --tl-gap: clamp(1.5rem, 4vw, 2.75rem);
+  --tl-gap: var(--gap-cards);
   --tl-col-gap: clamp(0.6rem, 2vw, 1.25rem);
   --tl-indent: 0rem;
   display: grid;
@@ -2424,7 +2503,7 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
 /* ==========================================================================
    15 Scenes and footer
    ========================================================================== */
-/* full-bleed illustrations that stand on the footer (inline svg, slice) */
+/* full-bleed illustrations that stand on the footer (inline svg) */
 .wreck-scene,
 .seabed {
   position: relative;
@@ -2433,14 +2512,57 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
   overflow: hidden;
   line-height: 0;
 }
-.wreck-scene { height: clamp(380px, 50vw, 860px); }
-.seabed { height: clamp(200px, 22.5vw, 360px); }
+/* The box is as tall as the drawing is at the full width of the screen (the
+   wreck is drawn 1600 x 800, a vignette 1600 x 360), so the drawing is never
+   cut off at the top. Two limits:
+   - a floor (380 / 200 px): on a narrow screen the drawing keeps that height
+     and loses its sides instead;
+   - a ceiling of most of the screen's height (92vh / 50vh): on a very wide,
+     low screen the drawing stops growing, stands in the middle and fades out
+     at both sides, and the sand carries on to the edges of the screen
+     (--ground: the drawing's own sand layers at its left and right edge). */
+.wreck-scene {
+  --scene-ratio: 2;                           /* 1600 / 800 */
+  --ground: linear-gradient(to top, #2b4a5e 22.9%, #244356 22.9% 25.1%, #193648 25.1% 29.1%, transparent 29.1%);
+  height: clamp(380px, 50vw, 92vh);
+}
+.seabed {
+  --scene-ratio: 4.4444;                      /* 1600 / 360 */
+  --ground: linear-gradient(to top, #2b4a5e 11.7%, #33566a 11.7% 17.2%, #244356 17.2% 22.2%, transparent 22.2%);
+  height: clamp(200px, 22.5vw, 50vh);
+}
 .wreck-scene > svg,
 .seabed > svg {
   display: block;
   width: 100%;
   height: 100%;
   max-width: none;
+}
+@media (min-width: 43.75em) {
+  /* the drawing takes its width from the height of the box and is centred on it,
+     so the whole height of the drawing always shows, standing on the footer */
+  .wreck-scene > svg,
+  .seabed > svg {
+    width: auto;
+    aspect-ratio: var(--scene-ratio);
+    margin-left: 50%;
+    translate: -50% 0;
+  }
+}
+/* screens wider than the drawing at its ceiling: sand to both edges, soft sides */
+@media (min-width: 43.75em) and (min-aspect-ratio: 50 / 23) {
+  .wreck-scene { background: var(--ground); }
+  .wreck-scene > svg {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
+}
+@media (min-width: 43.75em) and (min-aspect-ratio: 20 / 9) {
+  .seabed { background: var(--ground); }
+  .seabed > svg {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  }
 }
 
 /* ---- phones (under 700 px): the scenes are drawn 1600 units wide, and a slice
@@ -2660,6 +2782,8 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
   .site-nav__extra,
   .site-nav__list a::after,
   html.menu-open .site-nav__list li,
+  .site-nav__list .has-sub > a,
+  html.menu-open .site-nav__list .has-sub > a,
   html.menu-open .site-nav__extra,
   html.menu-open .site-nav::before,
   html.menu-open .site-nav::after {
@@ -3066,24 +3190,15 @@ body { position: relative; }                    /* the layer fills the page with
   background: rgba(255, 255, 255, 0.24);
   pointer-events: none;
 }
-/* the engine writes --depth on these two parts only */
-.depth-hud__fill,
-.depth-hud__dot {
-  /* 0..5: how many zone rows the marker has passed (each zone gets one row) */
-  --hud-pos: calc(
-    clamp(0, var(--depth, 0) / 0.11905, 1)
-    + clamp(0, (var(--depth, 0) - 0.11905) / 0.16667, 1)
-    + clamp(0, (var(--depth, 0) - 0.28571) / 0.19048, 1)
-    + clamp(0, (var(--depth, 0) - 0.47619) / 0.2381, 1)
-    + clamp(0, (var(--depth, 0) - 0.71429) / 0.28571, 1));
-}
+/* The engine writes two numbers on the track: --hud-n, the number of rows (one
+   per stop), and --hud-pos, how many rows the marker has passed (0 to --hud-n). */
 .depth-hud__fill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   background: var(--sand);
   transform-origin: 50% 0;
-  transform: scaleY(calc(var(--hud-pos) / 5));
+  transform: scaleY(calc(var(--hud-pos, 0) / var(--hud-n, 5)));
 }
 .depth-hud__dot {
   position: absolute;
@@ -3095,7 +3210,7 @@ body { position: relative; }                    /* the layer fills the page with
   border-radius: 50%;
   background: var(--coral);
   box-shadow: 0 0 0 3px rgba(255, 122, 89, 0.32);
-  transform: translate3d(0, calc(var(--hud-pos) * var(--hud-row)), 0);
+  transform: translate3d(0, calc(var(--hud-pos, 0) * var(--hud-row)), 0);
   will-change: transform;
 }
 .depth-hud__btn {
@@ -3135,6 +3250,34 @@ body { position: relative; }                    /* the layer fills the page with
 .depth-hud__m { font-size: 0.7rem; font-weight: 600; color: #c1d9e3; font-variant-numeric: lining-nums tabular-nums; }
 .depth-hud__m small { font-size: 1em; }
 .depth-hud__btn[aria-current] .depth-hud__m { color: inherit; }
+.depth-hud__m:empty { display: none; }
+.depth-hud__t { display: none; }                /* __t: the note again, inside the name, for the narrow gauge's slide-out */
+.depth-hud__s { display: none; }                /* the short figure: the narrow gauge shows it in place of name and note */
+.depth-hud__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.depth-hud__btn.is-bare .depth-hud__name { white-space: normal; }   /* no figure under it: the name may take two lines */
+/* a stop without a figure of its own (a course that adds no depth limit): a badge, with a ring on the track */
+.depth-hud__btn.is-note::before {
+  top: 50%;
+  left: 0.36rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-top: -0.3rem;
+  border: 2px solid var(--sand);
+  border-radius: 50%;
+  background: #051929;
+}
+.depth-hud__btn.is-note .depth-hud__m {
+  justify-self: start;
+  padding: 0.08rem 0.4rem;
+  border: 1px solid rgba(244, 213, 141, 0.55);
+  border-radius: var(--r-pill);
+  color: var(--sand);
+  font-size: 0.64rem;
+  white-space: nowrap;
+}
+/* a shortcut listed after the stops (not a stop on the way down) */
+.depth-hud__btn.is-jump::before { background: var(--sand); }
+.depth-hud__btn.is-jump .depth-hud__m { color: var(--sand); }
 .depth-hud__chev {
   flex: none;
   width: 1rem;
@@ -3152,16 +3295,21 @@ body { position: relative; }                    /* the layer fills the page with
    slides out on hover / focus */
 @media (min-width: 48em) and (max-width: 89.99em) and (min-height: 35.01em) {
   .depth-hud { right: 0.35rem; width: 4rem; padding: 0.35rem 0.3rem 0.4rem; border-radius: 1.3rem; }
-  .depth-hud__read { padding: 0.5rem 0.1rem 0.55rem; border-radius: 1rem; }
+  .depth-hud__read { padding: 0.5rem 0 0.55rem; border-radius: 1rem; }
+  .depth-hud__t { display: inline; font-size: 0.86em; font-weight: 600; color: var(--sand); }
   .depth-hud__num { font-size: 1.5rem; }
   .depth-hud__unit { font-size: 0.7rem; }
-  .depth-hud__zone { font-size: 0.66rem; letter-spacing: 0; text-transform: none; }
+  .depth-hud__zone { font-size: 0.6rem; letter-spacing: -0.01em; text-transform: none; overflow-wrap: break-word; word-break: normal; hyphens: none; }
   .depth-hud__track { left: 0.45rem; }
   .depth-hud__btn { padding: 0 0.1rem 0 1.15rem; }
   .depth-hud__btn::before { left: 0.45rem; width: 0.4rem; }
-  .depth-hud__m { font-size: 0.8rem; font-weight: 700; color: inherit; }
-  .depth-hud__m small { font-size: 0.78em; font-weight: 600; }
-  .depth-hud__name {
+  .depth-hud__m { display: none; }
+  .depth-hud__s { display: block; font-size: 0.8rem; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+  .depth-hud__s small { font-size: 0.78em; font-weight: 600; }
+  .depth-hud__btn.is-note::before { left: 0.21rem; }
+  .depth-hud__btn .depth-hud__name,
+  .depth-hud__btn.is-bare .depth-hud__name {
+    overflow: visible;
     position: absolute;
     top: 50%;
     right: calc(100% + 0.75rem);
@@ -3247,15 +3395,18 @@ body { position: relative; }                    /* the layer fills the page with
     width: calc(1.7rem + var(--safe-r));
     margin: 0;
     padding: 0.7rem var(--safe-r) 0.7rem 0;
-    display: flex;
-    align-items: center;
+    display: block;
+    max-height: calc(50vh - 8.8rem - var(--safe-b));   /* a long name ends above the action bar */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
     writing-mode: vertical-rl;
     border: 1px solid var(--hud-line);
     border-right: 0;
     border-radius: 0.95rem 0 0 0.95rem;
     background: var(--hud-bg);
     font-size: 0.7rem;
-    line-height: 1;
+    line-height: 1.7rem;
     letter-spacing: 0.09em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -3265,7 +3416,7 @@ body { position: relative; }                    /* the layer fills the page with
     transition: opacity 0.3s ease, transform 0.3s var(--ease-out);
   }
   @media (max-height: 30em) {
-    .depth-hud__toggle .depth-hud__zone { padding-top: 0.55rem; padding-bottom: 0.55rem; }   /* a phone held sideways: the longest name ends above the foot of the screen */
+    .depth-hud__toggle .depth-hud__zone { display: none; }   /* a phone held sideways: no room under the pill; the names are in the list behind it */
   }
   .depth-hud.is-zone-new:not(.is-open) .depth-hud__toggle .depth-hud__zone { opacity: 1; transform: none; }
   .depth-hud__chev { width: 0.85rem; height: 0.85rem; transform: rotate(-90deg); }
@@ -3284,7 +3435,7 @@ body { position: relative; }                    /* the layer fills the page with
     background: rgba(5, 25, 41, 0.96);
     box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.75);
   }
-  .depth-hud.is-open .depth-hud__panel { display: block; }
+  .depth-hud.is-open .depth-hud__panel { display: block; max-height: calc(100vh - 4.5rem); max-height: calc(100dvh - 4.5rem); overflow-y: auto; overscroll-behavior: contain; }
   .depth-hud__btn { font-size: 0.9rem; }
 }
 
@@ -3646,4 +3797,21 @@ a.map-key__item:hover > span:last-child { text-decoration: underline; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tack__head { transition: none; }
+}
+
+/* ==========================================================================
+   21 Wide screens
+   Everything on the site is sized in rem, so on a large monitor the whole
+   page (type, panels, photos, spacing, header, gauge) is scaled up a step
+   with the root font size, and the content column is a little wider in
+   proportion. The media queries are in em of the default size of the
+   browser, so they do not move with this.
+   ========================================================================== */
+@media (min-width: 120em) {                      /* 1920 px and wider */
+  html { font-size: 106.25%; }                   /* 17 px */
+  :root { --col: 76rem; }                        /* 1292 px */
+}
+@media (min-width: 150em) {                      /* 2400 px and wider */
+  html { font-size: 118.75%; }                   /* 19 px */
+  :root { --col: 80rem; }                        /* 1520 px */
 }

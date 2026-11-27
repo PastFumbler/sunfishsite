@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..800;1,400..800&amp;family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&amp;display=swap">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body data-page="try-diving">
+<body data-page="try-diving" data-gauge="depth" data-gauge-reading="stops" data-gauge-unit="m" data-gauge-label="Depth gauge: your first dive">
   <div class="ocean" id="ocean" aria-hidden="true"></div>
   <a class="skip-link" href="#main">Skip to content</a>
 
@@ -70,9 +70,14 @@
             <li><a href="index.html">Home</a></li>
             <li><a href="dive-trips.html">Dive Trips</a></li>
             <li><a href="try-diving.html" aria-current="page">Try Diving</a></li>
-            <li><a href="courses.html">Courses</a></li>
-            <li><a href="specialties.html">Specialties</a></li>
-            <li><a href="instructor-courses.html">Instructor Courses</a></li>
+            <!-- Courses group: one entry with a drop-down on wide screens, three plain links in the phone menu -->
+            <li class="has-sub"><a href="courses.html">Courses</a>
+              <button class="site-nav__more" type="button" aria-expanded="false" aria-controls="nav-courses-sub"><span class="visually-hidden">More courses</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9.5 6 6 6-6"/></svg></button>
+              <ul class="site-nav__sub" id="nav-courses-sub">
+                <li><a href="specialties.html">Specialties</a></li>
+                <li><a href="instructor-courses.html">Instructor Courses</a></li>
+              </ul>
+            </li>
             <li><a href="dive-centre.html">Dive Centre</a></li>
             <li><a href="about.html">About</a></li>
             <li><a href="contact.html">Contact</a></li>
@@ -95,7 +100,7 @@
   <main id="main">
 
     <!-- Surface: page hero -->
-    <div class="page-hero">
+    <div class="page-hero" data-stop="Surface" data-stop-value="0">
       <div class="wrap split split--wide-left">
         <div>
           <div data-tone-auto>
@@ -116,7 +121,7 @@
           </div>
         </div>
         <figure class="photo photo--portrait photo--arch photo--lift split__drop reveal" data-file="assets/img/try-diving-getting-ready.jpg" style="--reveal-delay: 150ms">
-          <img src="assets/img/try-diving-getting-ready.jpg" alt="An instructor in a dark cap fastening the scuba equipment of a diver in a wetsuit before a first dive, under a blue sky" loading="eager" fetchpriority="high" width="675" height="844">
+          <img src="assets/img/try-diving-getting-ready.jpg" srcset="assets/img/try-diving-getting-ready-480.webp 480w, assets/img/try-diving-getting-ready.webp 675w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="An instructor in a dark cap fastening the scuba equipment of a diver in a wetsuit before a first dive, under a blue sky" loading="eager" fetchpriority="high" width="675" height="844">
           <figcaption>Getting ready for a first dive</figcaption>
         </figure>
       </div>
@@ -145,7 +150,7 @@
 
         <!-- Only step four carries a depth figure (maximum 10 m). Steps one to three are named by stage, not by a place the owner has confirmed. -->
         <ol class="depth-timeline" style="--marker-w: 6.5rem">
-          <li class="depth-timeline__step">
+          <li class="depth-timeline__step" data-stop="Briefing" data-stop-tag="On land" data-stop-note>
             <span class="depth-timeline__depth">On land</span>
             <div class="panel depth-timeline__body reveal">
               <p class="eyebrow">Step 1</p>
@@ -153,7 +158,7 @@
               <p>We begin on dry land. Your instructor talks you through the session and what to expect underwater, and takes the time to answer your questions.</p>
             </div>
           </li>
-          <li class="depth-timeline__step">
+          <li class="depth-timeline__step" data-stop="Equipment" data-stop-title="Equipment and hand signals" data-stop-tag="Kit up" data-stop-note>
             <span class="depth-timeline__depth">Kit up</span>
             <div class="panel depth-timeline__body reveal">
               <p class="eyebrow">Step 2</p>
@@ -161,7 +166,7 @@
               <p>Next you get to know the equipment you will be wearing and learn the hand signals divers use to talk to each other below the surface.</p>
             </div>
           </li>
-          <li class="depth-timeline__step">
+          <li class="depth-timeline__step" data-stop="Shallow skills" data-stop-title="Skills in shallow water" data-stop-tag="Shallows" data-stop-note>
             <span class="depth-timeline__depth">Shallows</span>
             <div class="panel depth-timeline__body reveal">
               <p class="eyebrow">Step 3</p>
@@ -169,7 +174,7 @@
               <p>In shallow water you practise a few skills with your instructor beside you. There is no rush: this is where breathing underwater starts to feel normal.</p>
             </div>
           </li>
-          <li class="depth-timeline__step">
+          <li class="depth-timeline__step" data-stop="The dive" data-stop-title="The dive, maximum depth" data-stop-value="10">
             <span class="depth-timeline__depth">max 10 m</span>
             <div class="panel depth-timeline__body reveal">
               <p class="eyebrow">Step 4</p>
@@ -208,15 +213,15 @@
         <!-- Gallery: the three photos and their captions are those of the live Try Diving page -->
         <div class="gallery">
           <figure class="photo photo--portrait reveal" data-file="assets/img/green-bay-statues.jpg">
-            <img src="assets/img/green-bay-statues.jpg" alt="Statues and columns standing on the sandy seabed at Green Bay" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/green-bay-statues.jpg" srcset="assets/img/green-bay-statues-480.webp 480w, assets/img/green-bay-statues.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Statues and columns standing on the sandy seabed at Green Bay" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>The statues of Green Bay</figcaption>
           </figure>
           <figure class="photo photo--portrait reveal" data-file="assets/img/fish-feeding-rock.jpg" style="--reveal-delay: 100ms">
-            <img src="assets/img/fish-feeding-rock.jpg" alt="A diver almost hidden by a dense shoal of small fish at the fish feeding rock" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/fish-feeding-rock.jpg" srcset="assets/img/fish-feeding-rock-480.webp 480w, assets/img/fish-feeding-rock.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A diver almost hidden by a dense shoal of small fish at the fish feeding rock" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>Fish feeding rock</figcaption>
           </figure>
           <figure class="photo photo--portrait reveal" data-file="assets/img/diver-and-turtle.jpg" style="--reveal-delay: 200ms">
-            <img src="assets/img/diver-and-turtle.jpg" alt="A diver gives two thumbs up beside a large sea turtle resting on the sand and seagrass" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/diver-and-turtle.jpg" srcset="assets/img/diver-and-turtle-480.webp 480w, assets/img/diver-and-turtle.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="A diver gives two thumbs up beside a large sea turtle resting on the sand and seagrass" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>Amazing encounters</figcaption>
           </figure>
         </div>
@@ -251,7 +256,7 @@
           </div>
           <!-- TODO: photo of a Bubblemaker session (suggested file assets/img/try-diving-bubblemaker.jpg). Until then a photo from the live site stands here -->
           <figure class="photo photo--portrait photo--print photo--tilt-r split__drop reveal" data-file="assets/img/bubbles-while-ascending.jpg" style="--reveal-delay: 120ms">
-            <img src="assets/img/bubbles-while-ascending.jpg" alt="Air bubbles rising towards the sunlit surface, seen from below" loading="lazy" decoding="async" width="800" height="1000">
+            <img src="assets/img/bubbles-while-ascending.jpg" srcset="assets/img/bubbles-while-ascending-480.webp 480w, assets/img/bubbles-while-ascending.webp 800w" sizes="(min-width: 64em) 36vw, (min-width: 44em) 48vw, 94vw" alt="Air bubbles rising towards the sunlit surface, seen from below" loading="lazy" decoding="async" width="800" height="1000">
             <figcaption>Bubbles while ascending</figcaption>
           </figure>
         </div>
@@ -288,8 +293,12 @@
           <p class="lead">Tell us when you are in Ayia Napa and we will find a time for your first dive.</p>
           <div class="cluster">
             <a class="btn btn--primary btn--lg" href="contact.html">Book a try dive</a>
-            <a class="text-link" href="tel:+35723721300">Call +357 23 721 300</a>
-            <a class="text-link" href="mailto:dive@sunfish-divers.com">Email us</a>
+            <span class="cluster">
+              <a class="text-link" href="tel:+35723721300">Call +357 23 721 300</a>
+              <!-- TODO: owner to confirm number -->
+              <a class="text-link" href="https://wa.me/35799879396" target="_blank" rel="noopener">WhatsApp us</a>
+              <a class="text-link" href="mailto:dive@sunfish-divers.com">Email us</a>
+            </span>
           </div>
         </div>
       </div>
