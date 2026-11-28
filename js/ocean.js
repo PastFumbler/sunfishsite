@@ -958,6 +958,7 @@
     var recs = life.recs, lo = -260, hi = state.vh + 260, i, r, top;
     for (i = 0; i < recs.length; i++) {
       r = recs[i];
+      if (r.anim) continue;                                  // rides on the scroll position itself (lifeSync)
       top = r.y - y + (p - r.d0) * r.par;
       if (top > hi || top + r.h < lo) {
         if (r.p === p) continue;
@@ -966,6 +967,40 @@
       }
       r.p = p;
       r.el.style.setProperty('--depth', value);
+    }
+  }
+
+  /* The parallax of the sea life rides on the scroll position itself where the browser has
+     scroll timelines (Chrome, Edge, Safari from 26): the transform of each creature is then an
+     animation whose clock is the page's scroll offset, run by the browser's compositor in step
+     with the scrolling. Written from the script instead, a creature is placed one frame after
+     the page has moved, which shows as a jitter against the smoothly scrolling page. The
+     keyframes are the knots of the depth map (two on an inner page), so the movement is exactly
+     that of the stylesheet's calc(). Called from refresh(): rebuilt when the map changes.
+     Without the feature lifeDepth() writes --depth each frame as before. */
+  function lifeSync() {
+    var recs = life.recs, i, r, k, frames, sx;
+    if (!recs.length) return;
+    var can = !state.reduced && typeof win.ScrollTimeline === 'function';
+    var knots = depthMap || [[0, 0], [state.maxScroll, 1]];
+    var sig = !can ? '' : knots.map(function (n) { return Math.round(n[0]) + ':' + n[1].toFixed(4); }).join('|') + '/' + Math.round(state.maxScroll);
+    for (i = 0; i < recs.length; i++) {
+      r = recs[i];
+      if (r.sig === sig) continue;
+      if (r.anim) { r.anim.cancel(); r.anim = null; }
+      r.sig = sig;
+      r.p = NaN;
+      if (!can || !r.el.animate) continue;
+      sx = r.el.style.getPropertyValue('--sx') || '1';
+      frames = [];
+      for (k = 0; k < knots.length; k++) {
+        frames.push({ offset: clamp(knots[k][0] / state.maxScroll, 0, 1), transform: 'translate3d(0,' + ((knots[k][1] - r.d0) * r.par).toFixed(2) + 'px,0) scaleX(' + sx + ')' });
+      }
+      try {
+        r.anim = r.el.animate(frames, { timeline: new win.ScrollTimeline({ source: root, axis: 'block' }), fill: 'both', easing: 'linear' });
+      } catch (err) {
+        r.anim = null;                                       // keep the signature: do not try again on every refresh
+      }
     }
   }
 
@@ -1299,7 +1334,7 @@
     /* what lifeDepth needs to know about each creature that moves with the depth (inline styles: no layout read) */
     all('.sl', layer).forEach(function (el) {
       var par = parseFloat(el.style.getPropertyValue('--par')) || 0;
-      if (par) life.recs.push({ el: el, y: parseFloat(el.style.top) || 0, h: parseFloat(el.style.height) || 0, d0: parseFloat(el.style.getPropertyValue('--d0')) || 0, par: par, p: NaN });
+      if (par) life.recs.push({ el: el, y: parseFloat(el.style.top) || 0, h: parseFloat(el.style.height) || 0, d0: parseFloat(el.style.getPropertyValue('--d0')) || 0, par: par, p: NaN, anim: null, sig: null });
       else el.classList.add('sl--flat');
     });
     var items = all('.sl.is-off', layer);
@@ -1910,6 +1945,7 @@
     barMeasure();
     applyTones();
     if (lifeStale()) buildLife();
+    lifeSync();
     state.p = -1;
     frame();
   }

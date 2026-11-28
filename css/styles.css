@@ -892,9 +892,10 @@ ol:not([class]) li + li { margin-top: 0.35em; }
 .site-header.is-scrolled.is-deep .site-header__inner::before { opacity: 0; }
 .site-header.is-scrolled.is-deep .site-header__inner::after { opacity: 1; }
 
-/* logo: the sunfish emblem of the real logo on a white tile + the text wordmark.
-   The logo artwork has a white background, so it always sits on white: the tile
-   reads the same over pale surface water, on light glass and on dark glass. */
+/* logo: the real logo with its background cut away + the text wordmark. It is
+   taller than the bar and hangs over it a little at top and bottom (the negative
+   margins keep the bar its own height). Its dark oval and the white rim of its
+   lettering carry it over pale surface water, light glass and dark glass alike. */
 .logo {
   position: relative;
   z-index: 2;
@@ -909,11 +910,11 @@ ol:not([class]) li + li { margin-top: 0.35em; }
 .logo__tile {
   display: block;
   flex: none;
-  height: 2.75rem;
-  padding: 0.2rem 0.3rem;
-  border-radius: 0.8rem;
-  background: #fff;
-  box-shadow: 0 0 0 1px rgba(11, 34, 51, 0.1), 0 6px 14px -8px rgba(4, 24, 43, 0.6);
+  height: 5.5rem;
+  margin-block: -1.375rem;                      /* 2.75rem of it counts for the bar; the rest hangs over */
+  margin-left: -0.35rem;
+  translate: 0 0.75rem;                         /* it hangs below the bar, not off the top of the screen */
+  filter: drop-shadow(0 6px 8px rgba(4, 24, 43, 0.35));
 }
 .logo__mark { display: block; width: auto; height: 100%; }
 /* the full logo (footer): the same white tile, larger */
@@ -1235,7 +1236,7 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
 }
 @media (max-width: 29.99em) {
   .site-header__cta { display: none; }
-  .logo__tile { height: 2.5rem; }
+  .logo__tile { height: 4.5rem; margin-block: -1rem; translate: 0 0.5rem; }
   .logo__text { font-size: 1.2rem; }
 }
 /* a phone held sideways: nine links in two columns with "Book a dive" beside the
@@ -1257,7 +1258,7 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
 @media (max-height: 30em) and (orientation: landscape) {
   .site-header__inner::before,
   .site-header__inner::after { inset-block: 0.3rem; }
-  .logo__tile { height: 2.25rem; padding: 0.15rem 0.25rem; border-radius: 0.65rem; }
+  .logo__tile { height: 3.4rem; margin-block: -0.6rem; translate: 0 0.3rem; }
   .logo__text { font-size: 1.15rem; }
   .menu-toggle { height: 2.4rem; }
   .menu-toggle::after { content: ""; position: absolute; inset: -0.2rem 0; }   /* tap height stays 44 px */
@@ -1267,13 +1268,13 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
 /* the bar is tightest just where "Book a dive" joins the menu button, and on
    the narrowest phones: the logo steps down so the wordmark keeps clear */
 @media (min-width: 30em) and (max-width: 34.99em) {
-  .logo__tile { height: 2.5rem; }
+  .logo__tile { height: 4.5rem; margin-block: -1rem; translate: 0 0.5rem; }
   .logo__text { font-size: 1.2rem; }
 }
 @media (max-width: 22.49em) {
-  .logo { gap: 0.4rem; }
-  .logo__tile { height: 2.25rem; padding: 0.15rem; border-radius: 0.65rem; }
-  .logo__text { font-size: 1.1rem; }
+  .logo { gap: 0.3rem; }
+  .logo__tile { height: 4rem; margin-block: -0.75rem; translate: 0 0.4rem; }
+  .logo__text { display: none; }               /* no room beside the Menu button: the logo itself carries the name */
 }
 
 /* ---- no JavaScript, or the engine never arrived: header in flow, links wrap ---- */
@@ -1454,7 +1455,7 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
   --k-reef: 0.5994;
   --k-caves: 0.6819;
   --k-blue: 0.8555;
-  --tail: calc(clamp(380px, 50vw, 92vh) + var(--tail-rest));   /* the first term is the height of .wreck-scene (section 15) */
+  --tail: calc(clamp(380px, 50vw, 125vh) + var(--tail-rest));   /* the first term is the height of .wreck-scene (section 15) */
   /* 0.6: the zones get 60% of their full share of open water, so the home page is not mostly empty sea */
   --descent: calc((var(--tail) - 100vh + 5.5rem) * 0.6);
 }
@@ -2517,14 +2518,16 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
    cut off at the top. Two limits:
    - a floor (380 / 200 px): on a narrow screen the drawing keeps that height
      and loses its sides instead;
-   - a ceiling of most of the screen's height (92vh / 50vh): on a very wide,
-     low screen the drawing stops growing, stands in the middle and fades out
-     at both sides, and the sand carries on to the edges of the screen
+   - a ceiling (the wreck: one and a quarter screens high; a vignette: half a
+     screen), reached only on screens more than two and a half times (wreck)
+     or 2.2 times (vignette) as wide as they are high. There the drawing stops
+     growing, stands in the middle and fades out at both sides, and the sand
+     carries on to the edges of the screen
      (--ground: the drawing's own sand layers at its left and right edge). */
 .wreck-scene {
   --scene-ratio: 2;                           /* 1600 / 800 */
   --ground: linear-gradient(to top, #2b4a5e 22.9%, #244356 22.9% 25.1%, #193648 25.1% 29.1%, transparent 29.1%);
-  height: clamp(380px, 50vw, 92vh);
+  height: clamp(380px, 50vw, 125vh);
 }
 .seabed {
   --scene-ratio: 4.4444;                      /* 1600 / 360 */
@@ -2550,7 +2553,7 @@ html.menu-open .menu-toggle__icon span:nth-child(3) { transform: translateY(-0.3
   }
 }
 /* screens wider than the drawing at its ceiling: sand to both edges, soft sides */
-@media (min-width: 43.75em) and (min-aspect-ratio: 50 / 23) {
+@media (min-width: 43.75em) and (min-aspect-ratio: 5 / 2) {
   .wreck-scene { background: var(--ground); }
   .wreck-scene > svg {
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
