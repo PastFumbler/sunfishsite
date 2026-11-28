@@ -916,7 +916,7 @@
       });
     }
     block('main [data-tone-auto]', 0);                    // text on the water: never swim behind it
-    block('main .panel', 1);                              // glass: fine to pass behind, but nothing to see
+    block('main .panel, main .chart', 1);                              // glass: fine to pass behind, but nothing to see
     block('main .photo', 1, true);
     all('.wreck-scene, .seabed').forEach(function (el) {
       var r = el.getBoundingClientRect(), svg = el.querySelector('svg'), top = r.top;
@@ -1388,7 +1388,7 @@
     var size = artSize(spec.art, swimWidth(spec, scale));
     var need = size.h + 2 * Math.round(spec.bob * scale) + 28;           // the lane, and room to keep clear of a heading below
     var sy = win.scrollY || 0, cache = offsetCache(), list = [];
-    all('main [data-tone-auto], main .panel, main .photo, .wreck-scene, .seabed').forEach(function (el) {
+    all('main [data-tone-auto], main .panel, main .chart, main .photo, .wreck-scene, .seabed').forEach(function (el) {
       if (el.classList.contains('photo') && el.closest('.panel')) return;
       var r = el.getBoundingClientRect(), off;
       if (r.width < 2 || r.height < 2) return;

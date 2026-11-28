@@ -51,7 +51,7 @@ Other fallbacks that are built in:
 | `dive-trips.html` | A map of Cyprus with a tack for each dive site, nine local shore sites as a card grid, three wrecks as feature cards |
 | `try-diving.html` | Discover Scuba Diving as a four-step timeline, photo gallery, Bubblemaker |
 | `courses.html` | The PADI course ladder, five rungs, plus a link card to Specialties |
-| `specialties.html` | Fourteen specialties in a filterable card grid |
+| `specialties.html` | Fourteen specialties in a filterable card grid, and under it the whole PADI course chart ("Where each specialty fits") |
 | `instructor-courses.html` | Assistant Instructor Course, the four-part IDC, Course Director profile |
 | `dive-centre.html` | Shop, hire, air fills, cylinder inspections, servicing |
 | `about.html` | History timeline, what we offer, Course Director, Dive Packages |
@@ -191,7 +191,7 @@ What each page shows, and where the figures come from:
 | Try Diving | depth | Surface 0 m, Briefing, Equipment, Shallow skills, The dive 10 m: the four steps on the page. 10 m is the maximum depth the page gives |
 | Courses | depth | PADI depth limits: Surface 0 m, Scuba Diver 12 m, Open Water 18 m, Advanced 30 m, Rescue Diver and Divemaster as badges (no new limit), Deep Diver 40 m. The figures were supplied by the owner; they are not printed on the page itself |
 | Dive Trips | steps | Dive Trips, Local dives (9 shore sites), Wrecks, Liberty, Nemesis III, Zenobia (30 m cert each). The nine local sites have no depths yet (section 7); when they do, give each card a `data-stop` and a `data-stop-value` and set `data-gauge="depth"` |
-| Specialties | steps | Specialties, Why specialise, All fourteen, On the reef, On the wrecks (30 m cert), and Deep Diver 40 m as a shortcut |
+| Specialties | steps | Specialties, Why specialise, All fourteen, Course chart, On the reef, On the wrecks (30 m cert), and Deep Diver 40 m as a shortcut |
 | Instructor Courses | steps | A career ladder: Divemaster, Assistant Instructor, EFR Instructor, OW Scuba Instructor, MSD Trainer, Course Director |
 | Dive Centre, About, Contact | steps | The sections of the page |
 
@@ -260,6 +260,7 @@ The rules are in sections 17 and 18.7 of the stylesheet; the script reads the se
 | 18 Ocean engine | Everything `js/ocean.js` creates: 18.1 `sf-*` classes, 18.2 water and light, 18.3 sea life, 18.4 depth gauge, 18.5 bubbles and torch, 18.6 menu scroll lock, 18.7 pausing and reduced motion |
 | 19 Mobile action bar | The Call, WhatsApp and Book a dive bar on phones. Self-contained: see section 9 |
 | 20 Dive map | The two maps of `dive-trips.html`, their tacks and the list under them: see section 6 (f) |
+| 22 Course chart | The PADI course chart on `specialties.html` (`.chart`): the six levels in order, the specialties each one opens up, the professional path, and the arrows between them, which are drawn by the stylesheet. Side by side from 1200 px, one column below. To add or rename a course, edit the list in the page; `class="is-ours"` on a list item highlights it as one of the specialties taught here |
 | 21 Wide screens | From 1920 px wide the whole page is scaled up a step (root font size 17 px, then 19 px from 2400 px) and the content column is wider (`--col`) |
 
 Rules for phones sit beside the component they change, in media queries: `(max-width: 47.99em)` is "under 768 px", `(max-width: 43.74em)` is "under 700 px" (the width below which the script also switches to its lighter phone behaviour), `(max-width: 22.49em)` is "narrower than 360 px", and `(max-height: 30em) and (orientation: landscape)` is a phone held sideways. Every phone layout is stylesheet only: the HTML is the same at every size.

@@ -3818,3 +3818,132 @@ a.map-key__item:hover > span:last-child { text-decoration: underline; }
   html { font-size: 118.75%; }                   /* 19 px */
   :root { --col: 80rem; }                        /* 1520 px */
 }
+
+/* ==========================================================================
+   22 Course chart (specialties.html)
+   The PADI course flowchart: six levels in order (.chart__level), under each
+   the specialties it opens up (.chart__branch), and the paths that run on
+   downwards (.chart__path). The arrows are drawn here, not in the HTML:
+   between two levels, from a level down to what hangs under it, and between
+   the steps of a path. From 75em the levels stand side by side as on PADI's
+   own chart; below that they follow one another down the page.
+   The chart brings its own dark ground, so it reads the same at any depth.
+   ========================================================================== */
+.chart {
+  --chart-gap: 1.75rem;
+  --arrow: var(--coral);
+  padding: clamp(1rem, 2.4vw, 1.75rem);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--r-lg);
+  background: rgba(5, 25, 41, 0.9);
+  box-shadow: var(--shadow-2);
+  color: #fff;
+  color-scheme: dark;
+  font-size: 0.95rem;
+  line-height: 1.3;
+}
+.chart ol,
+.chart ul { margin: 0; padding: 0; list-style: none; }
+.chart__key { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1.25rem; font-size: 0.875rem; font-weight: 600; color: var(--sand); }
+.chart__key-dot { flex: none; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--sand); }
+.chart__levels { display: grid; gap: var(--chart-gap); }
+.chart__level { position: relative; display: grid; align-content: start; gap: var(--chart-gap); min-width: 0; }
+.chart__box {
+  position: relative;
+  margin: 0;
+  padding: 0.8rem 0.75rem;
+  border-radius: var(--r-sm);
+  background: linear-gradient(180deg, #0f6678, #0a5a70);   /* white and sand both read at 4.5:1 or better on it */
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+.chart__box small { display: block; margin-top: 0.3rem; padding-top: 0.3rem; border-top: 1px solid rgba(255, 255, 255, 0.45); font-size: 0.93em; font-weight: 500; }
+.chart__name { margin: 0; font-family: var(--font-body); font-size: 1.05rem; font-weight: 600; line-height: 1.25; letter-spacing: 0; color: inherit; }
+.chart__name--first { color: var(--sand); font-weight: 700; }
+.chart__sub { margin: 0.2rem 0 0; font-size: 0.875rem; font-weight: 500; }
+.chart__box--stack .chart__name + .chart__name { margin-top: 0.45rem; padding-top: 0.45rem; border-top: 1px solid rgba(255, 255, 255, 0.45); }
+.chart__box--goal { background: linear-gradient(180deg, #cc4830, #b93a24); }
+.chart__box--pro { background: #020d16; border: 1px solid rgba(255, 255, 255, 0.22); }
+.chart__box--light { background: #e9f7fa; color: var(--ink); }
+.chart__branch { position: relative; padding: 0.85rem 0.9rem 0.95rem; border-radius: var(--r-sm); background: #0d3350; }
+.chart__branch-title { margin: 0 0 0.5rem; font-family: var(--font-body); font-size: 1rem; font-weight: 700; letter-spacing: 0; color: #fff; }
+.chart__from { display: block; font-size: 0.875rem; font-weight: 600; color: #c1d9e3; }
+.chart__list { display: grid; gap: 0.4rem; }
+.chart__list li { position: relative; padding-left: 0.95rem; color: #e3f1f6; }
+.chart__list li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 0.4rem; height: 0.4rem; border-radius: 50%; background: rgba(255, 255, 255, 0.35); }
+.chart__list li.is-ours { color: var(--sand); font-weight: 700; }
+.chart__list li.is-ours::before { background: var(--sand); }
+.chart__list small { font-size: 0.93em; color: #c1d9e3; }
+.chart__path { display: grid; gap: var(--chart-gap); }
+
+/* arrows: a small triangle in the gap before the box it points at */
+.chart__level + .chart__level::before,
+.chart__level > .chart__box + .chart__branch::before,
+.chart__level > .chart__box + .chart__path::before,
+.chart__path > li + li::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: calc(var(--chart-gap) * -0.5);
+  width: 0.9rem;
+  height: 0.7rem;
+  translate: -50% -50%;
+  background: var(--arrow);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.chart__path { position: relative; }
+/* what stands alone under a level is set a little apart, and no arrow leads to it */
+.chart__alone { margin-top: 0.5rem; }
+.chart__level > .chart__box + .chart__path.chart__alone::before,
+.chart__level > .chart__box + .chart__branch--side::before { content: none; }   /* --side: it follows from Divemaster, not from the box above it */
+/* One column (under 75em): the six levels run down a line at the left edge, and what
+   hangs under a level is set in from that line. So the arrow from one level to the
+   next is on the line, and a list or a path that ends does not seem to lead on. */
+@media (max-width: 74.99em) {
+  .chart__level { isolation: isolate; }
+  .chart__level > :not(:first-child) { margin-left: 1.7rem; }
+  .chart__level:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 0.6rem;
+    top: 0;
+    bottom: calc(var(--chart-gap) * -1);
+    width: 2px;
+    background: var(--arrow);
+    opacity: 0.75;
+  }
+  .chart__level + .chart__level::before { left: calc(0.6rem + 1px); }
+}
+@media (min-width: 40em) and (max-width: 74.99em) {
+  .chart__list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.25rem; }
+}
+@media (min-width: 75em) {
+  .chart { font-size: 0.875rem; }
+  .chart__levels { grid-template-columns: 1fr 1.42fr 0.9fr 1.08fr 1.08fr 0.94fr; }
+  .chart__name { font-size: 0.98rem; }
+  /* the top boxes are equally tall, so what hangs under them starts on one line */
+  .chart__level > .chart__box:first-child { display: grid; align-content: center; min-height: 4.1rem; }
+  /* level to level: the arrow points right, beside the top box */
+  .chart__level + .chart__level::before {
+    left: calc(var(--chart-gap) * -0.5);
+    top: 1.5rem;
+    width: 0.7rem;
+    height: 0.9rem;
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  /* "Specialties after Divemaster" stands beside Divemaster in the last column: its arrow points right as well */
+  .chart__level > .chart__box + .chart__branch--side::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--chart-gap) * -0.5);
+    top: 1.4rem;
+    width: 0.7rem;
+    height: 0.9rem;
+    translate: -50% -50%;
+    background: var(--arrow);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+  .chart__from { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }   /* the arrow says it; screen readers still read the words */
+}

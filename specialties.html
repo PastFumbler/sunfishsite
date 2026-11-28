@@ -271,6 +271,125 @@
       </div>
     </section>
 
+    <!-- The whole PADI course chart: the six levels in order, what each one opens up, and the professional path.
+         Course names and their order follow PADI's own course flowchart. The fourteen specialties taught here
+         (the cards above) carry class="is-ours". Styles: section 22 of css/styles.css. -->
+    <section class="section section--flush-top" id="course-chart" aria-labelledby="chart-title" data-stop="Course chart">
+      <div class="wrap">
+        <div class="section-head reveal" data-tone-auto>
+          <p class="depth-mark"><span class="depth-mark__m"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v14M7 12l5 5 5-5M5 21h14"/></svg></span> The PADI course chart</p>
+          <h2 class="display" id="chart-title">Where each specialty <em>fits</em></h2>
+        </div>
+        <div class="chart">
+          <p class="chart__key"><span class="chart__key-dot" aria-hidden="true"></span> Highlighted: the fourteen specialties on this page</p>
+          <ol class="chart__levels">
+            <li class="chart__level reveal">
+              <div class="chart__box chart__box--stack">
+                <h3 class="chart__name">PADI Seal Team</h3>
+                <p class="chart__name">Bubblemaker</p>
+                <p class="chart__name">Discover Scuba Diving</p>
+                <p class="chart__name">Skin Diver</p>
+              </div>
+              <div class="chart__branch">
+                <h4 class="chart__branch-title">Specialties</h4>
+                <ul class="chart__list">
+                  <li>Coral Reef Conservation</li>
+                  <li class="is-ours">Emergency Oxygen Provider<span class="visually-hidden"> (taught here)</span></li>
+                  <li>Project AWARE Specialist</li>
+                  <li>Digital Underwater Photographer <small>(for snorkelers)</small></li>
+                </ul>
+              </div>
+              <p class="chart__box chart__box--light chart__alone">Discover Snorkeling</p>
+            </li>
+            <li class="chart__level reveal">
+              <div class="chart__box">
+                <h3 class="chart__name chart__name--first">Open Water Diver</h3>
+                <p class="chart__sub">PADI Scuba Diver</p>
+              </div>
+              <div class="chart__branch">
+                <h4 class="chart__branch-title">Specialties</h4>
+                <ul class="chart__list">
+                  <li>Adaptive Support Diver</li>
+                  <li>Altitude Diver</li>
+                  <li>AWARE Dive Against Debris</li>
+                  <li>AWARE Shark Conservation Diver</li>
+                  <li class="is-ours">Boat Diver<span class="visually-hidden"> (taught here)</span></li>
+                  <li>Delayed Surface Marker Buoy Diver</li>
+                  <li class="is-ours">Digital Underwater Photographer<span class="visually-hidden"> (taught here)</span></li>
+                  <li>Diver Propulsion Vehicle Diver</li>
+                  <li>Drift Diver</li>
+                  <li>Dry Suit Diver</li>
+                  <li class="is-ours">Enriched Air Diver<span class="visually-hidden"> (taught here)</span></li>
+                  <li>Equipment Specialist</li>
+                  <li class="is-ours">Fish Identification<span class="visually-hidden"> (taught here)</span></li>
+                  <li>Full Face Mask Diver</li>
+                  <li class="is-ours">Night Diver<span class="visually-hidden"> (taught here)</span></li>
+                  <li class="is-ours">Peak Performance Buoyancy<span class="visually-hidden"> (taught here)</span></li>
+                  <li>Rebreather Diver</li>
+                  <li>Advanced Rebreather Diver</li>
+                  <li class="is-ours">Sidemount Diver<span class="visually-hidden"> (taught here)</span></li>
+                  <li class="is-ours">Underwater Naturalist<span class="visually-hidden"> (taught here)</span></li>
+                  <li class="is-ours">Underwater Navigator<span class="visually-hidden"> (taught here)</span></li>
+                  <li>Underwater Photographer</li>
+                  <li>Underwater Videographer</li>
+                </ul>
+              </div>
+            </li>
+            <li class="chart__level reveal">
+              <div class="chart__box"><h3 class="chart__name">Adventure Diver</h3></div>
+              <div class="chart__branch">
+                <h4 class="chart__branch-title">Specialties</h4>
+                <ul class="chart__list">
+                  <li class="is-ours">Deep Diver<span class="visually-hidden"> (taught here)</span></li>
+                  <li class="is-ours">Wreck Diver<span class="visually-hidden"> (taught here)</span></li>
+                </ul>
+              </div>
+            </li>
+            <li class="chart__level reveal">
+              <div class="chart__box"><h3 class="chart__name">Advanced Open Water Diver</h3></div>
+              <div class="chart__branch">
+                <h4 class="chart__branch-title">Specialties</h4>
+                <ul class="chart__list">
+                  <li>Cavern Diver</li>
+                  <li>Ice Diver</li>
+                  <li>Public Safety Diver</li>
+                  <li class="is-ours">Search and Recovery<span class="visually-hidden"> (taught here)</span></li>
+                  <li class="is-ours">Self Reliant Diver<span class="visually-hidden"> (taught here)</span></li>
+                </ul>
+              </div>
+              <p class="chart__box chart__box--light chart__alone">PADI ReActivate</p>
+              <ol class="chart__path chart__path--efr chart__alone" aria-label="Emergency First Response">
+                <li class="chart__box">Emergency First Response Provider</li>
+                <li class="chart__box">Emergency First Response Instructor</li>
+                <li class="chart__box">Emergency First Response Instructor Trainer</li>
+              </ol>
+            </li>
+            <li class="chart__level reveal">
+              <div class="chart__box"><h3 class="chart__name">Rescue Diver</h3></div>
+              <ol class="chart__path chart__path--pro" aria-label="The professional path, after Rescue Diver">
+                <li class="chart__box chart__box--pro chart__side-from">Divemaster</li>
+                <li class="chart__box chart__box--pro">Open Water Scuba Instructor <small>Assistant Instructor</small></li>
+                <li class="chart__box chart__box--pro">Specialty Instructor</li>
+                <li class="chart__box chart__box--pro">Master Scuba Diver Trainer</li>
+                <li class="chart__box chart__box--pro">IDC Staff Instructor</li>
+                <li class="chart__box chart__box--pro">Master Instructor</li>
+                <li class="chart__box chart__box--pro">Course Director</li>
+              </ol>
+            </li>
+            <li class="chart__level reveal">
+              <div class="chart__box chart__box--goal"><h3 class="chart__name">Master Scuba Diver</h3></div>
+              <div class="chart__branch chart__branch--side">
+                <h4 class="chart__branch-title">Specialties <span class="chart__from">after Divemaster</span></h4>
+                <ul class="chart__list">
+                  <li>Adaptive Techniques</li>
+                </ul>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
     <div class="wave-divider wave-divider--flip" aria-hidden="true">
       <svg viewBox="0 0 1440 100" preserveAspectRatio="none" focusable="false">
         <path fill="currentColor" opacity=".13" d="M0 38c160-30 320-30 480 0s320 30 480 0 320-30 480 0v16c-160-26-320-26-480 2s-320 28-480 2-320-28-480-4z"/>
